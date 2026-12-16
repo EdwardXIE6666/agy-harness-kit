@@ -41,6 +41,10 @@
 | **D5 · 机器验真覆盖率** | 实跑凭证与体检门禁 | `0%`（`0 cmds`） | **`100%`** *（5 行硬回执 + `100/100` 体检）* | **无凭证不放行** |
 | **D6 · 上下文与缓存经济性** | 常驻体积 · Cache 命中 · 限流 | 无约束 / 聊天刷屏 | **`4.13 KB` · `91%–93.5%` · `10s` 简报** | **`-71.3%` 无效新输入** |
 
+<br/>
+
+![Token 与 KV-Cache 经济性实测图](assets/token_economics.png)
+
 ---
 
 ## 👑 v2.0 核武器：`skills/prompt-architect`（全网最狠的提示词降维打击引擎）
@@ -59,6 +63,10 @@
 4. **🛑 95/100 帕累托探查硬刹车（`<= 15` 次封顶）**：
    - 严禁 AI 在规划阶段一头钻进 `node_modules/`、`site-packages/`、`dist/` 里自我感动式翻源码，直取核心 bottlenecks，花极少 Token 与时间直接输出 95 分可投产蓝图。
 
+<br/>
+
+![Prompt Architect 双轨编译全景图](assets/prompt_architect_flow.png)
+
 ---
 
 ## 🔥 凭什么说这套系统比常规配置猛十倍？
@@ -68,6 +76,10 @@
 3. **📋 无凭证不放行（5 行交付回执卡）**：`对标来源 | 阶段产物 | 机器验真 | 风险与待拍板 | 高维微教学`——命令跑过多少退码几、改了哪些文件、有没有真过测试，全写在明面上，彻底封死 AI “表演式合规”。
 4. **📈 自进化错题本 `lessons.md` + `PROJECT_MAP.md`**：骂过一次的坑永久写进护栏（硬上限 15 条自动合并淘汰），大项目常驻 `<= 100` 行架构地图，新开窗口 1 秒满血进入状态。
 5. **⚡ 默认 `"flash"` 极速接力 + 1 秒机械体检**：修掉了自动交接脚本默认走 `pro` 触发 `xhigh` 思考档的隐形烧额漏洞，配合纯 Python 标准库 [`harness_doctor.py`](scripts/harness_doctor.py) 1 秒体检规则体积、0 中文漂移、敏感路径泄露。
+
+<br/>
+
+![AI-First 主驾与三闸门实证闭环图](assets/guardrail_lifecycle.png)
 
 ---
 
@@ -88,6 +100,7 @@
 | [`rules/coding-executor.md`](rules/coding-executor.md) | 可选编码分流规则 | 中立版主从阈值（`<=3` 文件且 `<=150` 行直出，大重构/并行外包） |
 | [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) | 跨平台 Python 3 | 默认走 `"flash"` 极速省额的自动跨会话接力脚本 |
 | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | 1 秒机械体检 | 强制检查规则大小、0 中文漂移、路径/密钥脱敏与 DryRun 健康度 |
+| [`assets/`](assets) | 5 张暗黑高清图谱 | 6 维雷达对比图、双轨编译流程图、Token/缓存图、AI 主驾闭环图与五层架构图 |
 
 ---
 

@@ -40,6 +40,10 @@ Same frontier model family. Identical casual 1-line prompts. Zero user hand-hold
 | **D5 · Verification Rigor** | Machine Proof Coverage & Doctor Gate | `0%` (`0 cmds`) | **`100%`** *(5-Line Receipt + `100/100`)* | **No Receipt, No Done** |
 | **D6 · Context & Cache Econ** | SSOT Size · KV-Cache Hit · Scout Cap | Unbounded / Wall | **`4.13 KB` · `91%–93.5%` · `10s` Card** | **`-71.3%` Fresh-In Bloat** |
 
+<br/>
+
+![Token, KV-Cache and Cost Economics](assets/token_economics.png)
+
 ---
 
 ## 👑 Crown Jewel: The `prompt-architect` Skill
@@ -51,6 +55,10 @@ Most "prompt enhancer" skills just sprinkle synonyms like *"cinematic, ultra-det
 3. **Dual-Surface Delivery (Zero Chat-Wall Spam)**: Keeps **you** in a crisp **10-second A/B decision brief** (`1 / 2 / Go`) while automatically writing any `>40`-line Master Spec to a dedicated `.md` blueprint that downstream subagents/coders execute verbatim without guessing.
 4. **Pareto Hard Scout Cap (`<= 15` calls)**: Bans agents from getting lost inside `node_modules/`, `site-packages/`, or `dist/`—delivering **95/100 staff-grade plans fast**, without burning half your quota.
 
+<br/>
+
+![Prompt Architect Dual-Surface Engine](assets/prompt_architect_flow.png)
+
 ---
 
 ## 🔥 What Else Is Packed Into v2.0
@@ -60,6 +68,10 @@ Most "prompt enhancer" skills just sprinkle synonyms like *"cinematic, ultra-det
 3. **📋 Mandatory 5-Line Delivery Receipt Card**: `Benchmark/Source | Artifacts/Links | Machine Proof (cmd+output) | Risks/Decisions | Micro-Coaching`. Zero fake "done" claims.
 4. **📈 Self-Evolving `lessons.md` + `PROJECT_MAP.md`**: Every mistake permanently hardens the rules (capped at `15` bullets so it never bloats).
 5. **⚡ Zero-Bloat `"flash"` Auto-Handoff + `harness_doctor.py`**: Eliminates hidden `xhigh` token burn on handoff turns by defaulting continuation threads to `"flash"`, and audits your entire harness in 1 second (`0` CJK drift, `< 5 KB` cap, `0` leaked paths/secrets).
+
+<br/>
+
+![AI-First Driver, 3 Human Gates & Proof Lifecycle](assets/guardrail_lifecycle.png)
 
 ---
 
@@ -80,6 +92,7 @@ Most "prompt enhancer" skills just sprinkle synonyms like *"cinematic, ultra-det
 | [`rules/coding-executor.md`](rules/coding-executor.md) | Optional Split Rule | Vendor-neutral threshold (`<=3 files & <=150 lines` direct vs external coder) |
 | [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) | Cross-Platform Py 3 | Fast `"flash"` automated continuation conversation handoff |
 | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | 1-Second Guardrail | Verifies rule size, 0 CJK drift, zero leaked paths/secrets, and dry-run health |
+| [`assets/`](assets) | 5 Dark-Mode Visuals | `benchmark.png`, `prompt_architect_flow.png`, `token_economics.png`, `guardrail_lifecycle.png`, `architecture.png` |
 
 ---
 
