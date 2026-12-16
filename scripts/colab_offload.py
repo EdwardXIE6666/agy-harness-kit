@@ -21,6 +21,7 @@ from typing import Any, Optional
 
 HIGH_TIER_GPUS = frozenset({"L4", "G4", "A100", "H100"})
 SUPPORTED_GPUS = ("CPU", "T4", "L4", "G4", "A100", "H100")
+XFER_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "colab_xfer.py")
 
 GPU_IMPORT_MARKERS = frozenset(
     {
@@ -274,7 +275,10 @@ def _upload_item(
         with open(abs_path, "rb") as fh:
             digest = f"file_{hashlib.sha256(fh.read()).hexdigest()[:12]}"
         remote_dst = f"/content/work/{base}"
-        rc, _ = _run(["colab", "upload", "-s", session, abs_path, remote_dst], dry_run=dry_run)
+        rc, _ = _run(
+            [sys.executable, XFER_SCRIPT, "upload", "-s", session, abs_path, remote_dst],
+            dry_run=dry_run,
+        )
         return rc, {
             "hash": digest,
             "cache_hit": False,
@@ -297,7 +301,10 @@ def _upload_item(
             }
 
         remote_zip = f"/content/work/{base}.zip"
-        rc, _ = _run(["colab", "upload", "-s", session, zip_path, remote_zip], dry_run=dry_run)
+        rc, _ = _run(
+            [sys.executable, XFER_SCRIPT, "upload", "-s", session, zip_path, remote_zip],
+            dry_run=dry_run,
+        )
         if rc != 0:
             return rc, {
                 "hash": meta["hash"],
@@ -679,7 +686,7 @@ def main(argv: Optional[list[str]] = None) -> int:
                 name = posixpath.basename(remote_src.rstrip("/")) or "artifact"
                 local_dst = os.path.join(args.out_dir, name)
                 dl_rc, _ = _run(
-                    ["colab", "download", "-s", session, remote_src, local_dst],
+                    [sys.executable, XFER_SCRIPT, "download", "-s", session, remote_src, local_dst],
                     dry_run=args.dry_run,
                 )
                 if dl_rc != 0:

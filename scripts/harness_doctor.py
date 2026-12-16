@@ -104,12 +104,21 @@ def main() -> int:
             encoding="utf-8",
             errors="replace",
         )
+        xfer_py = scripts_dir / "colab_xfer.py"
+        p_xfer = subprocess.run(
+            [sys.executable, str(xfer_py), "--help"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        ) if xfer_py.is_file() else None
         ok_auto = p_auto.returncode == 0 and '"route":"local"' in p_auto.stdout
         ok_chain = p_chain.returncode == 0 and '"requested_tiers":["L4","T4"]' in p_chain.stdout
-        if ok_auto and ok_chain:
-            results.append(("Colab Offload DryRun", "PASS", "auto->local + L4,T4 failover + receipt JSON OK"))
+        ok_xfer = p_xfer is not None and p_xfer.returncode == 0
+        if ok_auto and ok_chain and ok_xfer:
+            results.append(("Colab Offload DryRun", "PASS", "auto->local + L4,T4 failover + colab_xfer + receipt JSON OK"))
         else:
-            results.append(("Colab Offload DryRun", "FAIL", f"auto_rc={p_auto.returncode} chain_rc={p_chain.returncode}"))
+            results.append(("Colab Offload DryRun", "FAIL", f"auto_rc={p_auto.returncode} chain_rc={p_chain.returncode} xfer_ok={ok_xfer}"))
 
     fails = sum(1 for _, st, _ in results if st == "FAIL")
     print("=== HARNESS DOCTOR ===")

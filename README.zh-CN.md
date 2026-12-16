@@ -137,6 +137,7 @@ python scripts/init_project_harness.py /path/to/your-project
 - **一轨有序故障转移（`--gpu L4,T4,CPU` ~17 秒）**：借鉴 SkyPilot 有序资源列表按顺序探测 GPU，`COLAB_CLI_ASSIGN_RETRIES=0` 快速失败锁不空转，连上即探 `nvidia-smi` 真实显存。
 - **二轨 Web-to-CLI 接管（`L4` / `G4 96GB` / `A100` / `H100` 零 503 通道）**：浏览器点一次「连接」（~5 秒），再跑 `python scripts/colab_offload.py --attach -s gpu`——[`colab_attach.py`](scripts/colab_attach.py) 直接把现役代理令牌收编进本地 `colab-cli` 会话库，**100% 绕开官方 `#292` HTTP 503 故障**。
 - **防泄密 Merkle 同步 + 超时看门狗 + 机器回执**：[`colab_offload.py`](scripts/colab_offload.py) 基于 `ws_<sha256[:12]>` 缓存跳过重复上传，硬拦截 `.env`/`*.key`/`id_rsa*`/`token.json` 等密钥文件，并用 `--timeout 1800` + `SIGINT`/`SIGTERM` 信号捕获兜底 `colab stop`（确认 `orphan_sessions=0`），最终打印 `COLAB_RECEIPT_JSON` 直通第四层交付回执卡。
+- **冷热三层存储与 Keep-Alive 分片直传（读写频率 × 文件体积 × 生命周期）**：[`colab_xfer.py`](scripts/colab_xfer.py)（已直接接入 `colab_offload.py`）通过 `requests.Session` 长连接池做 2 MiB 分片传输、401 令牌自动刷新、SHA-256 校验与 `colab-runtime-proxy-token=REDACTED` 日志脱敏，承接 `<20 MB` 热代码与 `~250 KB` 3×2 拼接质检图；`>50 MB` 可复用模型权重/母版/Checkpoint 沉淀在 Google Drive `/MyDrive/_colab_hub/{assets,weights,checkpoints,outputs}`；所有高并发计算 I/O 严禁跑在 Drive FUSE 盘上，全部在 `/content/work` 本地 NVMe SSD 暂存执行。
 
 ---
 
@@ -169,6 +170,7 @@ python scripts/init_project_harness.py /path/to/your-project
 | **L3 · 认知轴 A** | [`rules/coding-executor.md`](rules/coding-executor.md) | 可选编码分流规则 | 中立版主从阈值（`<=3` 文件且 `<=150` 行直出，大重构/并行分片外包） |
 | **L3 · 算力轴 B** | [`skills/colab-offload/SKILL.md`](skills/colab-offload/SKILL.md) | 云端显卡卸载手册 | 本地 vs Colab 分流矩阵 + 一轨 `T4` / 二轨 `L4·G4·A100` 零泄漏规范 |
 | **L3 · 算力轴 B** | [`scripts/colab_offload.py`](scripts/colab_offload.py) | AST 分流 + 零泄漏器 | OpenHands 式本地/云端双态路由、`L4,T4` 故障转移、防泄密 Merkle 同步、信号锁与 JSON 回执 |
+| **L3 · 算力轴 B** | [`scripts/colab_xfer.py`](scripts/colab_xfer.py) | Keep-Alive 分片直传 | `requests.Session` 长连接池 2 MiB 分片、SHA-256 校验、401 自动刷新与代理令牌脱敏 |
 | **L3 · 算力轴 B** | [`scripts/colab_attach.py`](scripts/colab_attach.py) | 零 503 接管桥 | 直接收编网页端现役运行时令牌进本地 `colab-cli`（绕开 `#292` 503） |
 | **L4 · 信任门** | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | 1 秒机械体检 | 强制检查规则大小（`<5 KB`）、0 中文漂移、路径/密钥脱敏与 DryRun 健康度 |
 | **L4 · 脚手架** | [`scripts/init_project_harness.py`](scripts/init_project_harness.py) | 1 秒项目初始化 | 自动探测 Node/Python/Rust/Go 校验命令并一键生成项目级护栏 |

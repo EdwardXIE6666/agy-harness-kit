@@ -137,6 +137,7 @@ Local machines choke on LoRA fine-tuning, ComfyUI, Whisper large-v3, and Blender
 - **Track 1 (`CPU` / `L4,T4,CPU` Ordered Failover)**: Probes tiers in order with `COLAB_CLI_ASSIGN_RETRIES=0` fast-fail so high-tier 503s never hang retry loops, then probes `nvidia-smi` VRAM immediately on connect.
 - **Track 2 (`L4` / `G4 96GB` / `A100` / `H100` Zero-503 Bridge)**: Click **Connect** once in Colab Web UI (`~5s`), then run `python scripts/colab_offload.py --attach -s gpu` — [`colab_attach.py`](scripts/colab_attach.py) adopts the live server proxy token directly into local `colab-cli` state, **100% bypassing `#292` HTTP 503**.
 - **Secret-Safe Merkle Sync + Watchdog + Ray-Style JSON Receipt**: [`colab_offload.py`](scripts/colab_offload.py) hashes workspaces (`ws_<sha256[:12]>`) to skip cache-hit uploads, hard-blocks secrets (`.env`, `*.key`, `id_rsa*`, `token.json`), enforces `--timeout 1800` + `SIGINT`/`SIGTERM` signal traps for guaranteed `colab stop` (`orphan_sessions=0`), and prints `COLAB_RECEIPT_JSON={...}` straight into Layer 4's Delivery Receipt Card.
+- **Cold/Hot 3-Tier Storage & Keep-Alive Transfer (`Frequency × Size × Lifecycle`)**: [`colab_xfer.py`](scripts/colab_xfer.py) (wired directly into `colab_offload.py`) pools HTTP Keep-Alive `requests.Session` connections with 2 MiB chunks, auto 401 token refresh, SHA-256 verification, and `colab-runtime-proxy-token=REDACTED` log scrubbing for `<20 MB` hot code & `~250 KB` 3x2 QA contact sheets; reusable `>50 MB` weights/plates/checkpoints stage in Google Drive `/MyDrive/_colab_hub/{assets,weights,checkpoints,outputs}`; all active compute runs strictly on `/content/work` local NVMe SSD (zero Drive FUSE I/O bottlenecks).
 
 ---
 
@@ -169,6 +170,7 @@ Local machines choke on LoRA fine-tuning, ComfyUI, Whisper large-v3, and Blender
 | **L3 · Axis A** | [`rules/coding-executor.md`](rules/coding-executor.md) | Optional Split Rule | Vendor-neutral threshold (`<=3` files & `<=150` lines direct vs external sliced coder) |
 | **L3 · Axis B** | [`skills/colab-offload/SKILL.md`](skills/colab-offload/SKILL.md) | Cloud GPU Playbook | Local-vs-Colab matrix + Track 1 (`T4`) / Track 2 (`L4/G4/A100`) zero-leak protocol |
 | **L3 · Axis B** | [`scripts/colab_offload.py`](scripts/colab_offload.py) | AST + Zero-Leak Runner | OpenHands-parity local/cloud router, `L4,T4` failover, secret-safe Merkle zip, timeout trap & JSON receipt |
+| **L3 · Axis B** | [`scripts/colab_xfer.py`](scripts/colab_xfer.py) | Keep-Alive Chunked Xfer | Pooled `requests.Session` 2 MiB chunk upload/download, SHA-256 check, 401 refresh & token redaction |
 | **L3 · Axis B** | [`scripts/colab_attach.py`](scripts/colab_attach.py) | Zero-503 Bridge | Adopts live Colab Web UI proxy tokens into `colab-cli` (bypasses `#292`) |
 | **L4 · Trust** | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | 1-Second Guardrail | Verifies rule size (`<5 KB`), 0 CJK drift, zero leaked paths/secrets, dry-run health |
 | **L4 · Scaffold** | [`scripts/init_project_harness.py`](scripts/init_project_harness.py) | 1-Second Bootstrap | Auto-detects Node/Python/Rust/Go proof commands and scaffolds repo harness |
