@@ -145,8 +145,8 @@ Local machines choke on LoRA fine-tuning, ComfyUI, Whisper large-v3, and Blender
 ![AI-First Driver, 3 Human Gates & Proof Lifecycle](assets/guardrail_lifecycle.png)
 
 - **🧠 AI-First Driver + 3 Pause Gates**: Runs low-risk reversible loops (`scout -> build -> verify -> fix -> v1`) autonomously; pauses ONLY for irreversible/paid actions, taste/business forks (`1/2/Go`), or human auth/CAPTCHA blockers.
-- **🩺 Benchmark First & Micro-Coaching**: Checks SOTA patterns before inventing, and ends non-trivial deliveries with 2–3 razor-sharp lines contrasting *ordinary vs. top-tier*.
-- **📋 Mandatory 5-Line Delivery Receipt Card**: `Benchmark/Source | Artifacts/Links | Machine Proof (cmd+output) | Risks/Decisions | Micro-Coaching`—zero fake "done" claims.
+- **🩺 Benchmark First & Standalone 3-Bullet Micro-Coaching**: Checks SOTA patterns before inventing, and closes every non-trivial pitch, strategy fork, or delivery with a dedicated 3-bullet block (*Ordinary vs. Top-Tier + Named Primitive | Hidden Trap | Reusable Mental Model*).
+- **📋 Mandatory Delivery Receipt Card + Coaching Block**: `Benchmark/Source | Artifacts/Links | Machine Proof (cmd+output) | Risks/Decisions` paired with the standalone 3-bullet Micro-Coaching block—zero fake "done" claims.
 - **📈 Self-Evolving `lessons.md` + `"flash"` Auto-Handoff**: Compacts mistakes into `<=15` hard bullets ([`lessons.md`](rules/lessons.md)) and rotates threads at `15–20` turns / `>150k` tokens using fast `"flash"` handoff ([`handoff_new_chat.py`](scripts/handoff_new_chat.py)).
 
 ### 🔒 Core Invariants vs. Pluggable Extensions & Trust Model
