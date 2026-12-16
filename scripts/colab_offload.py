@@ -97,7 +97,7 @@ def _is_sensitive_file(filename: str) -> bool:
 
 def _parse_gpu_chain(spec: Optional[str]) -> list[str]:
     if not spec:
-        return ["T4"]
+        return ["H100", "G4", "A100", "L4", "T4"]
     seen: set[str] = set()
     chain: list[str] = []
     for raw in spec.split(","):
@@ -485,7 +485,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--gpu",
         dest="gpu_raw",
         default=None,
-        help="GPU/CPU tier or comma-separated failover chain (e.g. L4,T4,CPU; default: T4)",
+        help="GPU/CPU tier or comma-separated failover chain (default: H100,G4,A100,L4,T4)",
     )
     parser.add_argument(
         "--attach",
