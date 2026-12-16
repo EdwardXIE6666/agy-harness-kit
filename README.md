@@ -72,6 +72,9 @@ python scripts/harness_doctor.py --rules-dir rules --strict
 
 # 4. (Optional) Dry-run Axis-B Colab Cloud GPU offload locally (AST auto-route + 0 billing)
 python scripts/colab_offload.py --route auto --gpu L4,T4 --dry-run scripts/harness_doctor.py
+
+# 5. (Optional) Scaffold AGENTS.md + PROJECT_MAP.md + verify_receipt.py into any repo in 1s
+python scripts/init_project_harness.py /path/to/your-project
 ```
 
 ---
@@ -168,6 +171,8 @@ Local machines choke on LoRA fine-tuning, ComfyUI, Whisper large-v3, and Blender
 | **L3 · Axis B** | [`scripts/colab_offload.py`](scripts/colab_offload.py) | AST + Zero-Leak Runner | OpenHands-parity local/cloud router, `L4,T4` failover, secret-safe Merkle zip, timeout trap & JSON receipt |
 | **L3 · Axis B** | [`scripts/colab_attach.py`](scripts/colab_attach.py) | Zero-503 Bridge | Adopts live Colab Web UI proxy tokens into `colab-cli` (bypasses `#292`) |
 | **L4 · Trust** | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | 1-Second Guardrail | Verifies rule size (`<5 KB`), 0 CJK drift, zero leaked paths/secrets, dry-run health |
+| **L4 · Scaffold** | [`scripts/init_project_harness.py`](scripts/init_project_harness.py) | 1-Second Bootstrap | Auto-detects Node/Python/Rust/Go proof commands and scaffolds repo harness |
+| **L5 · Templates** | [`templates/project/`](templates/project) | 3 Repo Starter Files | Drop-in `AGENTS.md`, `PROJECT_MAP.md` (`<=100L`), and compact `verify_receipt.py` |
 | **L5 · Memory** | [`rules/lessons.md`](rules/lessons.md) | Hard Cap 15 Bullets | Self-evolving compounding mistake memory |
 | **L5 · Lifecycle** | [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) | Cross-Platform Py 3 | Fast `"flash"` automated continuation conversation handoff |
 | **Visuals** | [`assets/`](assets) | 6 Dark-Mode Visuals | `benchmark.png`, `token_economics.png`, `architecture.png`, `prompt_architect_flow.png`, `colab_offload_flow.png`, `guardrail_lifecycle.png` |

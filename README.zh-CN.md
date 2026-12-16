@@ -72,6 +72,9 @@ python scripts/harness_doctor.py --rules-dir rules --strict
 
 # 4. （可选）本地 0 计费 Dry-Run 预演「算力分流轴」Colab 自动识别与云端卸载
 python scripts/colab_offload.py --route auto --gpu L4,T4 --dry-run scripts/harness_doctor.py
+
+# 5. （可选）1 秒给任意业务项目初始化护栏（AGENTS.md + PROJECT_MAP.md + verify_receipt.py）
+python scripts/init_project_harness.py /path/to/your-project
 ```
 
 ---
@@ -168,6 +171,8 @@ python scripts/colab_offload.py --route auto --gpu L4,T4 --dry-run scripts/harne
 | **L3 · 算力轴 B** | [`scripts/colab_offload.py`](scripts/colab_offload.py) | AST 分流 + 零泄漏器 | OpenHands 式本地/云端双态路由、`L4,T4` 故障转移、防泄密 Merkle 同步、信号锁与 JSON 回执 |
 | **L3 · 算力轴 B** | [`scripts/colab_attach.py`](scripts/colab_attach.py) | 零 503 接管桥 | 直接收编网页端现役运行时令牌进本地 `colab-cli`（绕开 `#292` 503） |
 | **L4 · 信任门** | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | 1 秒机械体检 | 强制检查规则大小（`<5 KB`）、0 中文漂移、路径/密钥脱敏与 DryRun 健康度 |
+| **L4 · 脚手架** | [`scripts/init_project_harness.py`](scripts/init_project_harness.py) | 1 秒项目初始化 | 自动探测 Node/Python/Rust/Go 校验命令并一键生成项目级护栏 |
+| **L5 · 模板库** | [`templates/project/`](templates/project) | 3 份项目启动模板 | 开箱即用的 `AGENTS.md`、`PROJECT_MAP.md`（`<=100` 行）与紧凑回执脚本 `verify_receipt.py` |
 | **L5 · 记忆** | [`rules/lessons.md`](rules/lessons.md) | 硬上限 15 条 | 自进化复利错题本模板 |
 | **L5 · 接力** | [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) | 跨平台 Python 3 | 默认走 `"flash"` 极速省额的自动跨会话接力脚本 |
 | **视觉图谱** | [`assets/`](assets) | 6 张暗黑高清图谱 | 雷达对比图、Token 经济图、五层架构图、编译流程图、Colab 双轨图、AI 主驾闭环图 |
