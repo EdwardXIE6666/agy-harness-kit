@@ -87,6 +87,30 @@ def main() -> int:
     else:
         results.append(("Auto-Handoff DryRun", "FAIL", f"Missing {handoff_py}"))
 
+    # 5. Colab offload v2.0 dry-run (AST auto-route + ordered GPU chain receipt)
+    offload_py = scripts_dir / "colab_offload.py"
+    if offload_py.is_file():
+        p_auto = subprocess.run(
+            [sys.executable, str(offload_py), "--route", "auto", "--dry-run", str(pathlib.Path(__file__).resolve())],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        p_chain = subprocess.run(
+            [sys.executable, str(offload_py), "--gpu", "L4,T4", "--dry-run", str(pathlib.Path(__file__).resolve())],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        ok_auto = p_auto.returncode == 0 and '"route":"local"' in p_auto.stdout
+        ok_chain = p_chain.returncode == 0 and '"requested_tiers":["L4","T4"]' in p_chain.stdout
+        if ok_auto and ok_chain:
+            results.append(("Colab Offload DryRun", "PASS", "auto->local + L4,T4 failover + receipt JSON OK"))
+        else:
+            results.append(("Colab Offload DryRun", "FAIL", f"auto_rc={p_auto.returncode} chain_rc={p_chain.returncode}"))
+
     fails = sum(1 for _, st, _ in results if st == "FAIL")
     print("=== HARNESS DOCTOR ===")
     for name, st, detail in results:

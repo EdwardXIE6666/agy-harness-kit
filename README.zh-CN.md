@@ -70,8 +70,8 @@ cd agy-harness-kit
 # 3. 1 秒跑通机械护栏体检（0 中文规则漂移、<5 KB 封顶、0 隐私泄露）
 python scripts/harness_doctor.py --rules-dir rules --strict
 
-# 4. （可选）本地 0 计费 Dry-Run 预演「算力分流轴」Colab 云端 GPU 卸载
-python scripts/colab_offload.py --gpu T4 --dry-run scripts/harness_doctor.py
+# 4. （可选）本地 0 计费 Dry-Run 预演「算力分流轴」Colab 自动识别与云端卸载
+python scripts/colab_offload.py --route auto --gpu L4,T4 --dry-run scripts/harness_doctor.py
 ```
 
 ---
@@ -115,7 +115,7 @@ python scripts/colab_offload.py --gpu T4 --dry-run scripts/harness_doctor.py
 | **日常问答 / 文档 / 小修小补（`<=3` 文件且 `<=150` 行）** | **主 Agent 直出**（零派发延迟） | **本地快环**（`0s` 冷启动） | 局部检查 + Diff 复核 |
 | **跨模块大重构 / 批量单测（`>3` 文件或 `>150` 行）** | **外部编码执行器**（`<=20` 轮分片） | **本地仓库 / 隔离 Worktree** | 分阶段过测 + 全量 Diff |
 | **核心安全 Auth Diff 或 `>=3` 张截图 / 幻灯片** | **风险门控审校 / 批量视觉 QA**（`<=16` 图） | **本地 / 后台轻量 Worker** | `PASS` / 纯文本缺陷清单 |
-| **LoRA 训练、ComfyUI、Whisper、Cycles、4K 超分** | **主 Agent + `colab-offload` Skill** | **双轨 Colab 云端大显卡**（`T4` / `L4·G4·A100`） | **三点 `0.00 CCU/hr` 零泄漏关机** |
+| **LoRA 训练、ComfyUI、Whisper、Cycles、4K 超分** | **主 Agent + `colab-offload`（`--route auto`）** | **双轨 Colab 云端大显卡**（`L4,T4,CPU` 降级 / `--attach`） | **`COLAB_RECEIPT_JSON` + 零泄漏关机** |
 
 ### 认知分流轴 A：主从直出 vs 切片外包（[`rules/coding-executor.md`](rules/coding-executor.md) + [`AGENTS.md` 第 4 节](rules/AGENTS.md)）
 - **小活别折腾**：`<=3` 文件且 `<=150` 行直接在主会话手术刀改完，省掉子代理启动税。
@@ -130,10 +130,10 @@ python scripts/colab_offload.py --gpu T4 --dry-run scripts/harness_doctor.py
 
 ![Two-Track Colab Cloud GPU Offload Workflow](assets/colab_offload_flow.png)
 
-- **快活死守本地（`0s`）**：Git、改文档、UI/MCP 调试与 `<10s` 快测绝不上云，零冷启动等待。
-- **一轨极速 CLI（`CPU` / `T4` ~17 秒冷启动）**：自带 `COLAB_CLI_ASSIGN_RETRIES=0` 快速失败锁，绝不在 503 重试死循环里空转。
+- **快活死守本地（`--route auto` AST 智能识别 `0s`）**：基于 AST 自动扫描依赖（`torch`、`transformers`、`vllm`、`diffusers`、`whisper`、`bpy`），纯本地脚本零冷启动直跑，且与云端吐出同构 JSON 回执。
+- **一轨有序故障转移（`--gpu L4,T4,CPU` ~17 秒）**：借鉴 SkyPilot 有序资源列表按顺序探测 GPU，`COLAB_CLI_ASSIGN_RETRIES=0` 快速失败锁不空转，连上即探 `nvidia-smi` 真实显存。
 - **二轨 Web-to-CLI 接管（`L4` / `G4 96GB` / `A100` / `H100` 零 503 通道）**：浏览器点一次「连接」（~5 秒），再跑 `python scripts/colab_offload.py --attach -s gpu`——[`colab_attach.py`](scripts/colab_attach.py) 直接把现役代理令牌收编进本地 `colab-cli` 会话库，**100% 绕开官方 `#292` HTTP 503 故障**。
-- **铁血 `0.00 CCU/hr` 零泄漏关机**：[`colab_offload.py`](scripts/colab_offload.py) 自动将 `--upload` 目录打包解压到 `/content/work/`，注入 `--pip` / `--env` 并在抹盘前拉回 `--download` 产物；全程 `try ... finally` 兜底，哪怕脚本崩溃或超时，也强制执行 `colab stop` + `colab sessions`（确认 0 残留）+ `colab usage` 审计。
+- **防泄密 Merkle 同步 + 超时看门狗 + 机器回执**：[`colab_offload.py`](scripts/colab_offload.py) 基于 `ws_<sha256[:12]>` 缓存跳过重复上传，硬拦截 `.env`/`*.key`/`id_rsa*`/`token.json` 等密钥文件，并用 `--timeout 1800` + `SIGINT`/`SIGTERM` 信号捕获兜底 `colab stop`（确认 `orphan_sessions=0`），最终打印 `COLAB_RECEIPT_JSON` 直通第四层交付回执卡。
 
 ---
 
@@ -165,7 +165,7 @@ python scripts/colab_offload.py --gpu T4 --dry-run scripts/harness_doctor.py
 | **L2 · 编译** | [`skills/prompt-architect/schemas.md`](skills/prompt-architect/schemas.md) | **五大领域骨架** | 视频毫秒级 / 软件契约 / 3D 光学 / PCB 电气 / 商业研报全维度清单 |
 | **L3 · 认知轴 A** | [`rules/coding-executor.md`](rules/coding-executor.md) | 可选编码分流规则 | 中立版主从阈值（`<=3` 文件且 `<=150` 行直出，大重构/并行分片外包） |
 | **L3 · 算力轴 B** | [`skills/colab-offload/SKILL.md`](skills/colab-offload/SKILL.md) | 云端显卡卸载手册 | 本地 vs Colab 分流矩阵 + 一轨 `T4` / 二轨 `L4·G4·A100` 零泄漏规范 |
-| **L3 · 算力轴 B** | [`scripts/colab_offload.py`](scripts/colab_offload.py) | 零泄漏卸载器 | 自动打包上传、远程执行、拉回产物、崩溃也强制 `colab stop` 关机 |
+| **L3 · 算力轴 B** | [`scripts/colab_offload.py`](scripts/colab_offload.py) | AST 分流 + 零泄漏器 | OpenHands 式本地/云端双态路由、`L4,T4` 故障转移、防泄密 Merkle 同步、信号锁与 JSON 回执 |
 | **L3 · 算力轴 B** | [`scripts/colab_attach.py`](scripts/colab_attach.py) | 零 503 接管桥 | 直接收编网页端现役运行时令牌进本地 `colab-cli`（绕开 `#292` 503） |
 | **L4 · 信任门** | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | 1 秒机械体检 | 强制检查规则大小（`<5 KB`）、0 中文漂移、路径/密钥脱敏与 DryRun 健康度 |
 | **L5 · 记忆** | [`rules/lessons.md`](rules/lessons.md) | 硬上限 15 条 | 自进化复利错题本模板 |

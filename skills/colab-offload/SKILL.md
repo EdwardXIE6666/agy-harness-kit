@@ -1,51 +1,37 @@
 ---
 name: colab-offload
-description: Two-track zero-leak Google Colab GPU/CPU compute offload workflow bypassing high-tier CLI 503 failures with guaranteed runtime shutdown.
+description: SOTA two-track zero-leak Google Colab compute offload with AST auto-routing, ordered GPU failover, secret-safe Merkle sync, watchdog traps, and structured JSON receipts.
 ---
 
-# Two-Track Zero-Leak Colab GPU Offload
+# Unified Zero-Leak Colab Compute Offload (v2.0)
 
-Offload heavy compute to Google Colab GPUs while keeping source code, docs, editors, and daemons local. Always enforce zero-leak teardown (`0.00 CCU/hr`).
+Adapts **SkyPilot**, **Modal**, **OpenHands**, and **Ray** offload primitives into a zero-dependency runner (`scripts/colab_offload.py`) wired directly into Layers 2, 3, and 4.
 
-## 1. Local vs. Colab Decision Matrix
+## 1. Unified Route Classifier (`--route auto|local|colab`)
 
-| Workload | Route | Reason |
+AST/regex preflight (`_detect_workload_route`) inspects imports (`torch`, `transformers`, `diffusers`, `vllm`, `faster_whisper`, `jax`, `unsloth`, `bpy`):
+
+| Workload | Route | Provisioning & Latency |
 | :--- | :--- | :--- |
-| Git, docs, small scripts, UI/MCP, `<10s` tests | **Local** | Zero cold-boot latency |
-| ML/LoRA fine-tuning, ComfyUI, Whisper, Cycles render, 4K upscale | **Colab GPU** | VRAM & RAM bound |
-| High-RAM CPU batch builds / large archive ETL | **Colab CPU/High-RAM** | Memory bound |
+| Plain Python, Git, docs, MCP/UI, `<10s` checks | **`local`** (`--route auto`) | Local Python (`0s` cold boot) |
+| Light ML, Whisper, small PyTorch | **`colab` Track 1** (`--gpu T4` / `L4,T4,CPU`) | CLI + `COLAB_CLI_ASSIGN_RETRIES=0` failover (~17s) |
+| Heavy `L4`, `G4 96GB`, `A100`, `H100`, ComfyUI, Cycles | **`colab` Track 2** (`--attach -s gpu`) | Web Connect (~5s) + `colab_attach.py` (Zero `#292` 503) |
 
-## 2. Two-Track Provisioning (Zero-503 Guarantee)
+## 2. Two-Track Provisioning & Ordered Failover
 
-Official `colab-cli` supports automated `CPU` and `T4` assignment, while high-tier runtimes (`L4`, `G4`, `A100`, `H100`) frequently fail with HTTP `503` via CLI assignment (`googlecolab/google-colab-cli#292`). Use two tracks:
-
-### Track 1: `CPU` / `T4` Fast CLI Track (~17s Boot)
-`colab_offload.py` sets `COLAB_CLI_ASSIGN_RETRIES=0` so non-`T4`/`CPU` CLI failures fast-fail immediately without burning retry loops:
+- **Track 1 (CLI + Failover Chain)**: `--gpu L4,T4,CPU` probes tiers in order with `COLAB_CLI_ASSIGN_RETRIES=0` on high tiers so HTTP 503s fail fast instead of stalling.
+- **Track 2 (`L4`/`G4`/`A100`/`H100` Web-to-CLI Bridge)**: Open `https://colab.research.google.com`, select GPU, click **Connect** once, then run:
 ```bash
-python scripts/colab_offload.py --gpu T4 --pip torch --download outputs/train.log train.py
+python scripts/colab_offload.py --attach -s gpu --gpu A100 --upload ./src --download /content/work/out.pt train.py
 ```
 
-### Track 2: `L4` / `G4` / `A100` / `H100` Web-to-CLI Bridge
-1. Open `https://colab.research.google.com` in browser, select runtime (`G4` 96GB / `A100` / `L4`), and click **Connect** once (`~5s`).
-2. Adopt the live assignment into `colab-cli` session storage and run remotely:
-```bash
-python scripts/colab_offload.py --attach -s gpu --gpu A100 --upload ./data --download ./artifacts/out.pt run_job.py
-```
-Or inspect/adopt standalone with `python scripts/colab_attach.py --list` / `python scripts/colab_attach.py -s gpu --gpu G4`.
+## 3. Secret-Safe Merkle Sync & Watchdog Guardrails
 
-## 3. Ephemeral `/content` Hygiene & Runner Flags
+- **Privacy Redline + Hash Cache (`ws_<sha256[:12]>`)**: `--upload` prunes `.git`, `node_modules`, `__pycache__`, `.venv`, `dist`, `build`, blocks `.env`, `*.pem`, `*.key`, `id_rsa*`, `*secret*`, `*credential*`, `token.json` (`skipped_sensitive`), and skips duplicate uploads on `--use-existing` cache hits.
+- **Timeout & Signal Trap**: `--timeout <sec>` defaults to `1800`s (30m); `SIGINT`/`SIGTERM` triggers immediate zero-leak teardown. `--dry-run` validates locally with zero billing.
 
-- **Ephemeral Workspace**: Remote `/content` is wiped on stop. Package inputs with `--upload` (supports files or directories; directories auto-zip and extract remotely) and pull outputs before exit via `--download`.
-- **Key Flags**:
-  - `--pip <pkg ...>`: Pre-install packages on the remote VM before execution.
-  - `--env KEY=VAL`: Inject environment variables without touching remote disks.
-  - `--timeout <sec>`: Remote script execution timeout (default `3600`).
-  - `--keep`: Keep VM alive after script exit ONLY for multi-step debugging (manual cleanup mandatory).
-  - `--dry-run`: Validate full command sequence locally without spawning or billing a VM.
+## 4. Layer 4 Execution Receipt (`COLAB_RECEIPT_JSON`)
 
-## 4. Mandatory 3-Point Zero-Leak Proof Gate
-
-`colab_offload.py` wraps execution in a `try ... finally` block that stops the runtime even if the script crashes or times out. Before reporting completion:
-1. Confirm `[STOP]`, `[CLEAN]`, and `[USAGE]` phases ran cleanly (`colab stop` issued).
-2. Verify active sessions list is empty (`colab sessions` reports 0 active sessions unless `--keep` was explicitly requested).
-3. Confirm expected artifacts downloaded cleanly to local workspace.
+Always prints single-line `COLAB_RECEIPT_JSON={...}` (or writes `--receipt <path>`) with `job_id`, `route`, `hardware` (`nvidia-smi` VRAM probe), `sync`, `execution`, `artifacts`, and `teardown.zero_leak`.
+1. Attach receipt metrics (`hardware.gpu`, `duration_sec`, `zero_leak: true`, `orphan_sessions: 0`) to Layer 4's 5-Line Delivery Receipt Card.
+2. Never pass `--keep` unless actively debugging a live session.

@@ -17,7 +17,7 @@ Select the matching schema in Step 2 of [SKILL.md](SKILL.md). Every populated sp
 1. **System Boundary & Reframe**: architecture pattern, ownership boundaries, explicit non-goals (`NEVER`).
 2. **Contracts & Data Schemas**: exact API endpoints, request/response JSON shapes, TypeScript/DB schemas, idempotency keys, and backward-compatibility constraints.
 3. **State Machine & Edge Cases**: valid states, transitions, concurrency/race guards, failure modes, retry/backoff caps, and rollback strategy.
-4. **Quantitative SLOs & Budgets**: p95 latency (`ms`), bundle/memory ceiling (`KB`/`MB`), token/API cost cap, accessibility/responsive breakpoints (`390px` mobile + desktop).
+4. **Quantitative SLOs & Budgets**: p95 latency (`ms`), bundle/memory ceiling (`KB`/`MB`), token/API cost cap, accessibility/responsive breakpoints (`390px` mobile + desktop), and compute route (Local vs Colab GPU tier chain, `--timeout`, secret-safe `--upload/--download`, and `COLAB_RECEIPT_JSON` zero-leak gate for ML/GPU jobs).
 5. **Security & Permissions**: auth/authz checks, secret isolation, input validation, least-privilege tool scopes.
 6. **Executable Proof Harness**: exact test/lint/build/typecheck commands, negative test cases, and stop-loss condition (`2-fail STALL`).
 
@@ -26,7 +26,7 @@ Select the matching schema in Step 2 of [SKILL.md](SKILL.md). Every populated sp
 1. **Camera & Composition**: aspect ratio, focal length (`24mm`/`50mm`/`85mm`), aperture/DoF, camera elevation/tilt (`deg`), rule-of-thirds/layer placement, margin breathing room (`%`).
 2. **Lighting & Color Temperature**: key/fill/rim light angles, Kelvin color temp (`3200K`/`5600K`), specular/bloom rules, shadow softness.
 3. **Material, PBR & Micro-Imperfections**: roughness/metallic ranges, lived-in surface cues (micro-scratches, skin pores, film grain, dust), banned plastic/symmetry artifacts.
-4. **Asset & Layer Separation**: exact multi-pass/layer outputs (`RGBA` PNG, `Z-depth`, `Normal`, `T-pose` / 4-view turnaround, `STEP`/`GLB` tolerance `mm`).
+4. **Asset & Layer Separation**: exact multi-pass/layer outputs (`RGBA` PNG, `Z-depth`, `Normal`, `T-pose` / 4-view turnaround, `STEP`/`GLB` tolerance `mm`), and compute route (Local vs Colab GPU offload for Cycles/ComfyUI/4K upscale with 0-leak receipt).
 5. **Visual QA Gate**: blind still-frame audit (`2-3` frames max per loop), alpha-bleed check, contrast ratio `>= 4.5:1`.
 
 ## 4. Hardware / PCB / Robotics

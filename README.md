@@ -70,8 +70,8 @@ cd agy-harness-kit
 # 3. Verify 100/100 mechanical hygiene in 1 second (0 CJK drift, <5 KB, 0 leaked paths)
 python scripts/harness_doctor.py --rules-dir rules --strict
 
-# 4. (Optional) Dry-run Axis-B Colab Cloud GPU offload locally (0 billing)
-python scripts/colab_offload.py --gpu T4 --dry-run scripts/harness_doctor.py
+# 4. (Optional) Dry-run Axis-B Colab Cloud GPU offload locally (AST auto-route + 0 billing)
+python scripts/colab_offload.py --route auto --gpu L4,T4 --dry-run scripts/harness_doctor.py
 ```
 
 ---
@@ -115,7 +115,7 @@ Following top production harness design, **`agy-harness-kit` refuses to trap hea
 | **Q&A, docs, tiny tweaks (`<=3` files & `<=150` lines)** | **Main Agent Direct** (zero spawn overhead) | **Local Fast Loop** (`0s` boot) | Targeted check + diff review |
 | **Multi-layer refactors, bulk tests (`>3` files / `>150` lines)** | **External Coder** (`<=20`-turn disjoint slices) | **Local Workspace / Git Worktree** | Stage test-fix-pass + full diff |
 | **Core auth/security diffs or `>=3` screenshots / slides** | **Risk-Gated Reviewer / Batch Visual QA** (`<=16` imgs) | **Local / Offloaded Worker** | `PASS` / defect checklist |
-| **ML / LoRA, ComfyUI, Whisper, Cycles render, 4K upscale** | **Main Agent + `colab-offload` Skill** | **Two-Track Colab GPU** (`T4` CLI / `L4·G4·A100` Bridge) | **3-Point `0.00 CCU/hr` Zero-Leak Gate** |
+| **ML / LoRA, ComfyUI, Whisper, Cycles render, 4K upscale** | **Main Agent + `colab-offload` (`--route auto`)** | **Two-Track Colab GPU** (`L4,T4,CPU` failover / `--attach` Bridge) | **`COLAB_RECEIPT_JSON` + 0-Leak Gate** |
 
 ### Axis A · Cognitive & Agent Routing ([`rules/coding-executor.md`](rules/coding-executor.md) + [`AGENTS.md` Sec 4](rules/AGENTS.md))
 - **Stay Lean on Routine**: Edits within `<=3` files AND `<=150` lines run directly in main chat without wasting subagent startup overhead.
@@ -130,10 +130,10 @@ Local machines choke on LoRA fine-tuning, ComfyUI, Whisper large-v3, and Blender
 
 ![Two-Track Colab Cloud GPU Offload Workflow](assets/colab_offload_flow.png)
 
-- **Keep Fast Loops Local (`0s`)**: Git, docs, small scripts, UI/MCP checks, and `<10s` tests never pay cloud cold-boot tax.
-- **Track 1 (`CPU` / `T4` ~17s CLI Boot)**: Automated cold-start with `COLAB_CLI_ASSIGN_RETRIES=0` so CLI assignment never hangs in retry loops.
+- **Keep Fast Loops Local (`0s` via AST Auto-Route)**: `--route auto` inspects Python AST imports (`torch`, `transformers`, `vllm`, `diffusers`, `whisper`, `bpy`)—pure local scripts run locally with `0s` cold-boot tax and emit the same structured receipt.
+- **Track 1 (`CPU` / `L4,T4,CPU` Ordered Failover)**: Probes tiers in order with `COLAB_CLI_ASSIGN_RETRIES=0` fast-fail so high-tier 503s never hang retry loops, then probes `nvidia-smi` VRAM immediately on connect.
 - **Track 2 (`L4` / `G4 96GB` / `A100` / `H100` Zero-503 Bridge)**: Click **Connect** once in Colab Web UI (`~5s`), then run `python scripts/colab_offload.py --attach -s gpu` — [`colab_attach.py`](scripts/colab_attach.py) adopts the live server proxy token directly into local `colab-cli` state, **100% bypassing `#292` HTTP 503**.
-- **Guaranteed `0.00 CCU/hr` Teardown**: [`colab_offload.py`](scripts/colab_offload.py) auto-zips `--upload` directories into `/content/work/`, injects `--pip` / `--env`, pulls `--download` artifacts before wipe, and enforces a `try ... finally` shutdown gate (`colab stop` + `colab sessions` + `colab usage`) even on crash or timeout.
+- **Secret-Safe Merkle Sync + Watchdog + Ray-Style JSON Receipt**: [`colab_offload.py`](scripts/colab_offload.py) hashes workspaces (`ws_<sha256[:12]>`) to skip cache-hit uploads, hard-blocks secrets (`.env`, `*.key`, `id_rsa*`, `token.json`), enforces `--timeout 1800` + `SIGINT`/`SIGTERM` signal traps for guaranteed `colab stop` (`orphan_sessions=0`), and prints `COLAB_RECEIPT_JSON={...}` straight into Layer 4's Delivery Receipt Card.
 
 ---
 
@@ -165,7 +165,7 @@ Local machines choke on LoRA fine-tuning, ComfyUI, Whisper large-v3, and Blender
 | **L2 · Compile** | [`skills/prompt-architect/schemas.md`](skills/prompt-architect/schemas.md) | **5 Domain Matrices** | Quantitative dimension checklists (Video, Software, Visual/3D, Hardware/PCB, Strategy) |
 | **L3 · Axis A** | [`rules/coding-executor.md`](rules/coding-executor.md) | Optional Split Rule | Vendor-neutral threshold (`<=3` files & `<=150` lines direct vs external sliced coder) |
 | **L3 · Axis B** | [`skills/colab-offload/SKILL.md`](skills/colab-offload/SKILL.md) | Cloud GPU Playbook | Local-vs-Colab matrix + Track 1 (`T4`) / Track 2 (`L4/G4/A100`) zero-leak protocol |
-| **L3 · Axis B** | [`scripts/colab_offload.py`](scripts/colab_offload.py) | Zero-Leak Runner | Auto-zips inputs, runs remote `.py`/`.ipynb`, pulls outputs, guarantees `colab stop` |
+| **L3 · Axis B** | [`scripts/colab_offload.py`](scripts/colab_offload.py) | AST + Zero-Leak Runner | OpenHands-parity local/cloud router, `L4,T4` failover, secret-safe Merkle zip, timeout trap & JSON receipt |
 | **L3 · Axis B** | [`scripts/colab_attach.py`](scripts/colab_attach.py) | Zero-503 Bridge | Adopts live Colab Web UI proxy tokens into `colab-cli` (bypasses `#292`) |
 | **L4 · Trust** | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | 1-Second Guardrail | Verifies rule size (`<5 KB`), 0 CJK drift, zero leaked paths/secrets, dry-run health |
 | **L5 · Memory** | [`rules/lessons.md`](rules/lessons.md) | Hard Cap 15 Bullets | Self-evolving compounding mistake memory |
