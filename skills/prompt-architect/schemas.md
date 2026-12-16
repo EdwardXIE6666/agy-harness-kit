@@ -10,7 +10,7 @@ Select the matching schema in Step 2 of [SKILL.md](SKILL.md). Every populated sp
 4. **Optics, Color Palette & Typography**: `perspective(px)` / `rotateX/Y(deg)` / focal length (`mm`), background/surface/accent Hex palette, WCAG contrast (`>= 7:1` for headlines), font families, weights, `px` sizes, tracking, and platform safe-zone margins (`%`).
 5. **4-Layer Audio Architecture**: Layer 1 Music (`BPM`, cut/beat-sync timestamps, ducking `dB`), Layer 2 SFX (`Click/Pop/Whoosh/Sub-drop` exact `ms`), Layer 3 Voiceover/TTS (word budget matching `ms` slots, zero filler words), Layer 4 Subtitles (max chars/line, dwell frames).
 6. **Inter-Shot Continuity & Negative Locks**: explicit continuity bridges (action/eyeline/color carry-over) + banned defects (`NEVER` pixel-diffusion UI text, zero static holds `> 4000ms`, zero linear easing on UI cards).
-7. **Dual-Pass Verification Gate**: dual-pass audio+video review criteria or frame-level visual QA thresholds before HD export.
+7. **Dual-Pass Verification Gate**: 3-stage human-gated render (3 orthogonal Styleframes ~5% compute for human director sign-off -> low-res Animatic for pacing -> 1x HD export; revisions strictly per-Shot ID slice re-render + lossless `ffmpeg` concat) + dual-pass audio+video QA.
 
 ## 2. Software / Web / Agent Engineering
 
