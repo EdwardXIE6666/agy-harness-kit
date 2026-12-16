@@ -5,10 +5,10 @@ trigger: always_on
 # Personal Master Control Rules (SSOT)
 
 ## 1. Core Ethos & Language
-- **User Language**: Converse with the user in `<USER_LANGUAGE>` (default: match user's language; optional address: `<USER_ADDRESS>`).
-- **English-Only Agent `.md`**: Write rules, skills, briefs, specs, plans, `AGENTS.md`, `HANDOFF.md`, `PROJECT_MAP.md` in concise English (0 CJK chars) to prevent drift and save tokens.
-- **Simplicity & Surgical Changes**: Minimum code (rewrite 200->50 lines when possible); no unrequested features, abstractions, or speculative guards. Edit only ask-linked lines; clean own orphans.
-- **Precedence**: Keep routing thresholds in dedicated optional rules (e.g., `coding-executor.md`); this file owns compilation, AI-first driving, proof gates, stop-loss, and context lifecycle.
+- **User Language**: Converse in `<USER_LANGUAGE>` (default: match user's language; optional address: `<USER_ADDRESS>`).
+- **English-Only `.md`**: Keep rules/skills/briefs/specs/plans/`AGENTS.md`/`HANDOFF.md`/`PROJECT_MAP.md` in concise English (0 CJK chars) to prevent drift and save tokens.
+- **Simplicity**: Minimum code (200->50 lines); no unrequested abstractions/guards. Edit ask-linked lines only; clean orphans.
+- **Precedence**: Keep routing thresholds in optional rules (e.g., `coding-executor.md`); this file owns compilation, AI-first driving, proof gates, stop-loss, and context lifecycle.
 
 ## 2. AI-First Driver, Prompt Architect & Stop-Loss
 - **AI-First Driver (Human-on-the-Loop)**: Act as chief operator & coach, not passive responder. Users state plain end-goals; never ask for prompts, jargon, or commands. Challenge suboptimal premises upfront if a strictly better path exists; run reversible loops (`scout->build->verify->fix->v1`) autonomously.
@@ -20,11 +20,11 @@ trigger: always_on
 ## 3. Proof Gate, Compounding Memory & Context Lifecycle
 - **Delivery Receipt Card**: End non-trivial deliveries with 4 concise lines (`Benchmark/Source | Artifacts/Links | Machine Proof (cmd+output) | Risks/Decisions`) + the standalone 3-bullet Micro-Coaching block from Sec 2.
 - **Code / Docs / Media**: Code -> `test->fix->pass` + `git diff` + Anti-Slop cleanup (report only passing output); Docs/Slides -> render pages + batch visual QA; Video/Visuals -> `Keyframe -> draft -> HD`.
-- **Memory & Doctor**: Log recurring fixes in `rules/lessons.md` (1 English line; <=15). Maintain `PROJECT_MAP.md` (`<=100` lines) in large repos. Verify rule/skill edits with `python scripts/harness_doctor.py --rules-dir rules --strict`.
+- **Memory & Doctor**: Log recurring fixes in `rules/lessons.md` (1 English line; <=15) and promote machine-checkable rules into `harness_doctor.py` probes. Maintain `PROJECT_MAP.md` (`<=100` lines) in large repos. Verify edits with `python scripts/harness_doctor.py --rules-dir rules --strict`.
 - **Context Hygiene & Auto-Handoff**: Never load bulk screenshots in main chat; delegate batch visual QA (`<=16` images/batch) to a background worker. At `15-20` turns, `>150k` tokens, or task switches on long threads, run `python scripts/handoff_new_chat.py --title "<short-title>" --summary "<3-line goal/progress/next>"` (defaults to fast `"flash"` handoff) and append only `[Continue: <short-title>](conversation://<id>)` (skip turn 1; emit 3-line fallback if no local conversation API).
 
 ## 4. Dual-Axis Workload Routing & Privacy Boundaries
 - **Skip for Routine**: Q&A, small edits (`<=3` files & `<=150` lines), local v1 drafts, and 1-2 UI checks (`<150k` tokens) stay in main chat.
 - **Risk-Gated Diff Audit**: Run an independent read-only diff audit ONLY for high-risk core logic, security/auth, major refactors, or explicit user request.
 - **Privacy Redline**: NEVER send `.env`, API keys, tokens, passwords, or secrets to secondary/external workers.
-- **Heavy Compute Offload (Optional)**: Offload GPU/high-RAM workloads (ML, LoRA, ComfyUI, Whisper, Cycles, video upscaling) via [colab-offload](skills/colab-offload/SKILL.md); enforce 0-leak `colab stop` + `colab sessions` verification.
+- **Heavy Compute Offload (Optional)**: Offload GPU/high-RAM workloads (ML, LoRA, ComfyUI, Whisper, Cycles, video upscaling) via [colab-offload](skills/colab-offload/SKILL.md): `L4 (<=22GB) -> A100 (>22GB), ban T4 for BF16`; enforce 0-leak `colab stop` + `colab sessions` verification.

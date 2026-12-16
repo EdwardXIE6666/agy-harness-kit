@@ -12,3 +12,4 @@ Append 1 concise English rule whenever the user corrects a repeated mistake or p
 - Never load bulk screenshots or rendered slide decks into the main chat; send `<=16` images/batch to a background visual worker for plain-text defect lists.
 - Tier Colab I/O by frequency, size, and lifecycle: hot code via Keep-Alive colab_xfer.py, >50MB reusable assets via Drive _colab_hub, and all active compute strictly on /content local SSD.
 - Video/visuals: always render 3 orthogonal Styleframes (~5% compute) for human director sign-off -> low-res Animatic -> 1x HD; apply revisions strictly via Shot-ID slice re-render + lossless ffmpeg concat.
+- Promote machine-checkable lessons into harness_doctor.py probes (0-cost assertions) instead of bloating AGENTS.md or lessons.md.

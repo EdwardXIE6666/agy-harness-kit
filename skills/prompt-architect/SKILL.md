@@ -10,7 +10,7 @@ Never settle for conceptual labels or 3-line buzzword summaries. Compile every n
 ## Scout Budget (95/100 Pareto Cap)
 
 Aim for **95/100 staff-engineer / studio-director quality fast**, not 99/100 after 50 reads:
-- **Hard planning scout cap**: max **`<= 12` tool calls** (packed into `<= 3` parallel batches) before drafting the Master Spec. Stop scouting as soon as primary bottlenecks, contracts, and SOTA patterns are clear; defer deep SDK/reference reading to post-approval execution.
+- **Hard planning scout cap**: max **`<= 12` planning calls** (packed into `<= 3` parallel batches; hard global cap `<= 15` per AGENTS.md) before drafting the Master Spec. Stop scouting as soon as primary bottlenecks, contracts, and SOTA patterns are clear; defer deep SDK/reference reading to post-approval execution.
 - **Read narrowly**: load only the matching domain playbook, `schemas.md`, and direct target files — never dig into `node_modules/`, `site-packages/`, `dist/`, or unrelated logs during planning.
 - **Pack probes**: at most `1` consolidated local telemetry/probe script (all metrics in one run) and `<= 1` external SOTA search (skip search if local playbooks already cover current SOTA cleanly).
 
@@ -47,4 +47,4 @@ Present two cleanly separated surfaces so human attention stays light while mach
 - **Surface A — 10s Decision Brief (for the user)**: Premise check (challenge suboptimal user assumptions upfront), `1 / 2` route options with 1-line tradeoffs, and 2-3 plain-language questions to fill bracketed slots.
 - **Surface B — Full Master Spec (dedicated artifact)**: For specs `> 40` lines, ALWAYS write the complete un-truncated multi-dimensional Master Spec to a dedicated `.md` artifact/spec file and link it clearly in chat (never dump a 5,000+ char wall of text inline); keep chat limited to Surface A + 1 compact core-SLO/metrics summary table + spec file link, and pass the spec file/text verbatim to downstream execution/subagents.
 
-Done when: both Surface A (concise decision brief) and Surface B (linked Master Spec artifact) are delivered, ending with the 5-line Delivery Receipt Card.
+Done when: both Surface A (concise decision brief) and Surface B (linked Master Spec artifact) are delivered, ending with the 4-line Delivery Receipt Card + standalone 3-bullet Micro-Coaching block (per AGENTS.md).

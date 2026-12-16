@@ -51,6 +51,7 @@ GPU_IMPORT_MARKERS = frozenset(
 GPU_TEXT_RE = re.compile(
     r"(?:^|\b)(?:" + "|".join(sorted(GPU_IMPORT_MARKERS)) + r"|torch\.cuda|cuda:0)(?:\b|$)"
 )
+BF16_TEXT_RE = re.compile(r"\b(?:bfloat16|bf16|unsloth|diffusers|FluxPipeline)\b", re.IGNORECASE)
 
 EXCLUDE_DIRS = frozenset(
     {
@@ -97,7 +98,7 @@ def _is_sensitive_file(filename: str) -> bool:
 
 def _parse_gpu_chain(spec: Optional[str]) -> list[str]:
     if not spec:
-        return ["H100", "G4", "A100", "L4", "T4"]
+        return ["L4", "A100"]
     seen: set[str] = set()
     chain: list[str] = []
     for raw in spec.split(","):
@@ -149,6 +150,14 @@ def _detect_workload_route(script_path: str) -> tuple[str, list[str]]:
     return ("colab" if hits else "local"), hits
 
 
+def _script_uses_bf16(script_path: str) -> bool:
+    try:
+        with open(script_path, encoding="utf-8", errors="replace") as fh:
+            return bool(BF16_TEXT_RE.search(fh.read()))
+    except OSError:
+        return False
+
+
 def _run(
     cmd: list[str],
     *,
@@ -177,11 +186,12 @@ def _run(
             )
             if proc.stdout:
                 sys.stdout.write(proc.stdout)
+                sys.stdout.flush()
             return proc.returncode, proc.stdout or ""
         proc = subprocess.run(cmd, env=env, input=stdin_text, text=True, timeout=timeout)
         return proc.returncode, ""
     except subprocess.TimeoutExpired:
-        print(f"[colab-offload] Command timed out after {timeout}s.", file=sys.stderr)
+        print(f"[colab-offload] Command timed out after {timeout}s.", file=sys.stderr, flush=True)
         return 124, ""
 
 
@@ -245,11 +255,22 @@ def _check_remote_cache(
 ) -> bool:
     if dry_run:
         return False
+    try:
+        from colab_xfer import _ContentsPool
+
+        with _ContentsPool(session) as pool:
+            pool.stat_remote(marker_path)
+            return True
+    except FileNotFoundError:
+        return False
+    except Exception:
+        pass
     code = f"import os\nprint('WS_CACHE_HIT' if os.path.exists({marker_path!r}) else 'WS_CACHE_MISS')\n"
     rc, out = _run(
-        ["colab", "exec", "-s", session, "--timeout", "30"],
+        ["colab", "exec", "-s", session, "--timeout", "20"],
         stdin_text=code,
         capture=True,
+        timeout=25,
     )
     return rc == 0 and "WS_CACHE_HIT" in out
 
@@ -276,7 +297,7 @@ def _upload_item(
             digest = f"file_{hashlib.sha256(fh.read()).hexdigest()[:12]}"
         remote_dst = f"/content/work/{base}"
         rc, _ = _run(
-            [sys.executable, XFER_SCRIPT, "upload", "-s", session, abs_path, remote_dst],
+            [sys.executable, XFER_SCRIPT, "upload", "-w", "4", "-s", session, abs_path, remote_dst],
             dry_run=dry_run,
         )
         return rc, {
@@ -302,7 +323,7 @@ def _upload_item(
 
         remote_zip = f"/content/work/{base}.zip"
         rc, _ = _run(
-            [sys.executable, XFER_SCRIPT, "upload", "-s", session, zip_path, remote_zip],
+            [sys.executable, XFER_SCRIPT, "upload", "-w", "4", "-s", session, zip_path, remote_zip],
             dry_run=dry_run,
         )
         if rc != 0:
@@ -320,9 +341,10 @@ def _upload_item(
             f"pathlib.Path({marker_path!r}).write_text('ok', encoding='utf-8')\n"
         )
         rc, _ = _run(
-            ["colab", "exec", "-s", session, "--timeout", "120"],
+            ["colab", "exec", "-s", session, "--timeout", "60"],
             stdin_text=unzip_code,
             dry_run=dry_run,
+            timeout=75,
         )
         uploaded = 0 if (dry_run or rc != 0) else os.path.getsize(zip_path)
         return rc, {
@@ -347,9 +369,10 @@ def _probe_remote_hardware(session: str, *, dry_run: bool) -> dict[str, Any]:
         "    print('COLAB_HW=CPU,0')\n"
     )
     rc, out = _run(
-        ["colab", "exec", "-s", session, "--timeout", "30"],
+        ["colab", "exec", "-s", session, "--timeout", "15"],
         stdin_text=probe_code,
         capture=True,
+        timeout=25,
     )
     if rc == 0:
         for line in out.splitlines():
@@ -485,7 +508,17 @@ def _build_parser() -> argparse.ArgumentParser:
         "--gpu",
         dest="gpu_raw",
         default=None,
-        help="GPU/CPU tier or comma-separated failover chain (default: H100,G4,A100,L4,T4)",
+        help="GPU/CPU tier or comma-separated failover chain (default: L4,A100; pass T4 explicitly for FP16/audio fallback)",
+    )
+    parser.add_argument(
+        "--allow-t4-bf16",
+        action="store_true",
+        help="Override the hard block preventing BF16/modern model scripts on T4",
+    )
+    parser.add_argument(
+        "--self-unassign",
+        action="store_true",
+        help="Wrap remote execution with try/finally runtime.unassign() (incompatible with --download/--keep)",
     )
     parser.add_argument(
         "--attach",
@@ -561,6 +594,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.attach and args.use_existing:
         print("[colab-offload] Cannot combine --attach and --use-existing.", file=sys.stderr)
         return 2
+    if args.self_unassign and (args.download or args.keep):
+        print(
+            "[colab-offload] BLOCKED: --self-unassign cannot be combined with --download or --keep "
+            "(VM would terminate before downloading artifacts).",
+            file=sys.stderr,
+        )
+        return 2
 
     if not os.path.isfile(args.script):
         print(f"[colab-offload] Script not found: {args.script}", file=sys.stderr)
@@ -568,6 +608,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     for item in args.upload:
         if not os.path.exists(item):
             print(f"[colab-offload] Upload path not found: {item}", file=sys.stderr)
+            return 2
+        if os.path.isfile(item) and _is_sensitive_file(os.path.basename(os.path.abspath(item))):
+            print(f"[colab-offload] Blocked uploading sensitive file: {item}", file=sys.stderr)
             return 2
 
     try:
@@ -577,6 +620,21 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 2
 
     route, markers = _resolve_route(args)
+    if (
+        route == "colab"
+        and not args.attach
+        and not args.use_existing
+        and "T4" in gpu_chain
+        and _script_uses_bf16(args.script)
+        and not args.allow_t4_bf16
+    ):
+        print(
+            "[colab-offload] BLOCKED: BF16/modern model script targeting T4 "
+            "(2.6 vs 65 TFLOPS on L4 = 25x slower). Use Edge + colab-attach -s gpu "
+            "for L4/A100, or pass --allow-t4-bf16.",
+            file=sys.stderr,
+        )
+        return 2
     job_id = f"job-{uuid.uuid4().hex[:8]}"
 
     if route == "local":
@@ -632,13 +690,33 @@ def main(argv: Optional[list[str]] = None) -> int:
     try:
         if not args.dry_run:
             hardware = _probe_remote_hardware(session, dry_run=args.dry_run)
+            if (
+                "T4" in str(hardware.get("gpu") or "").upper()
+                and _script_uses_bf16(args.script)
+                and not args.allow_t4_bf16
+            ):
+                print(
+                    "[colab-offload] BLOCKED: attached runtime is Tesla T4 while script uses BF16/modern models "
+                    "(2.6 vs 65 TFLOPS on L4 = 25x slower). Switch Edge to L4/A100 or pass --allow-t4-bf16.",
+                    file=sys.stderr,
+                )
+                run_rc = 2
 
-        if args.upload:
-            mkdir_rc, _ = _run(
-                ["colab", "exec", "-s", session, "--timeout", "60"],
-                stdin_text="import os\nos.makedirs('/content/work', exist_ok=True)\n",
-                dry_run=args.dry_run,
-            )
+        if run_rc == 0 and args.upload:
+            mkdir_rc = 0
+            if not args.dry_run:
+                try:
+                    from colab_xfer import _ContentsPool
+
+                    with _ContentsPool(session) as pool:
+                        pool.ensure_dir("/content/work")
+                except Exception:
+                    mkdir_rc, _ = _run(
+                        ["colab", "exec", "-s", session, "--timeout", "20"],
+                        stdin_text="import os\nos.makedirs('/content/work', exist_ok=True)\n",
+                        dry_run=args.dry_run,
+                        timeout=25,
+                    )
             if mkdir_rc != 0:
                 run_rc = mkdir_rc
             else:
@@ -670,14 +748,30 @@ def main(argv: Optional[list[str]] = None) -> int:
                 "exec",
                 "-s",
                 session,
-                "-f",
-                args.script,
                 "--timeout",
                 str(args.timeout),
             ]
+            stdin_payload: Optional[str] = None
+            if args.self_unassign and args.script.lower().endswith(".py"):
+                with open(args.script, encoding="utf-8", errors="replace") as fh:
+                    src = fh.read()
+                bname = os.path.basename(args.script)
+                stdin_payload = (
+                    "try:\n"
+                    f"    exec(compile({src!r}, {bname!r}, 'exec'), {{'__name__': '__main__', '__file__': {bname!r}}})\n"
+                    "finally:\n"
+                    "    try:\n"
+                    "        from google.colab import runtime\n"
+                    "        runtime.unassign()\n"
+                    "    except Exception:\n"
+                    "        pass\n"
+                )
+            else:
+                exec_cmd.extend(["-f", args.script])
             for kv in args.env:
                 exec_cmd.extend(["--env", kv])
-            run_rc, _ = _run(exec_cmd, dry_run=args.dry_run)
+            exec_timeout = (args.timeout + 60) if args.timeout > 0 else None
+            run_rc, _ = _run(exec_cmd, stdin_text=stdin_payload, dry_run=args.dry_run, timeout=exec_timeout)
 
         if run_rc == 0 and args.download:
             if not args.dry_run:
@@ -686,7 +780,7 @@ def main(argv: Optional[list[str]] = None) -> int:
                 name = posixpath.basename(remote_src.rstrip("/")) or "artifact"
                 local_dst = os.path.join(args.out_dir, name)
                 dl_rc, _ = _run(
-                    [sys.executable, XFER_SCRIPT, "download", "-s", session, remote_src, local_dst],
+                    [sys.executable, XFER_SCRIPT, "download", "-w", "4", "-s", session, remote_src, local_dst],
                     dry_run=args.dry_run,
                 )
                 if dl_rc != 0:

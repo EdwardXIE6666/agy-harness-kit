@@ -23,3 +23,7 @@ Use this optional rule when pairing a primary interactive agent with an external
 - **Fast / bulk**: lightweight model + low thinking for boilerplate, mechanical edits, and bulk test generation.
 - **Standard (default)**: balanced model + medium thinking for multi-file features, refactors, and bug fixes.
 - **Deep / hard**: flagship reasoning model + high thinking for complex algorithms, concurrency bugs, and architecture changes.
+
+## 4. Deterministic Harness & Telemetry Ledger
+- **Execution Fences**: Pass explicit `--owned`, `--forbidden`, and `--verify-cmd` to every worker slice; enforce post-edit syntax backpressure (`py_compile` / `node --check` / JSON / conflict markers), `3x` cross-edit STALL abort, bash-spin abort, and assertion-integrity guards (no silent test deletions or skips).
+- **Rolling-Window Telemetry**: Append 1 JSONL record per real run (`status`, `tier`, `durationSec`, `turns`, `blocked`, `syntaxFixups`; never pollute during `--dry-run` or unit tests). Audit the last 20 runs with `python scripts/telemetry_audit.py --log <jsonl>` (`>=25%` fast-tier offload, `<=25%` abnormal exit rate).
