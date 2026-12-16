@@ -23,7 +23,7 @@ trigger: always_on
 - **Memory & Doctor**: Log recurring fixes in `rules/lessons.md` (1 English line; <=15). Maintain `PROJECT_MAP.md` (`<=100` lines) in large repos. Verify rule/skill edits with `python scripts/harness_doctor.py --rules-dir rules --strict`.
 - **Context Hygiene & Auto-Handoff**: Never load bulk screenshots in main chat; delegate batch visual QA (`<=16` images/batch) to a background worker. At `15-20` turns, `>150k` tokens, or task switches on long threads, run `python scripts/handoff_new_chat.py --title "<short-title>" --summary "<3-line goal/progress/next>"` (defaults to fast `"flash"` handoff) and append only `[Continue: <short-title>](conversation://<id>)` (skip turn 1; emit 3-line fallback if no local conversation API).
 
-## 4. Optional Multi-Agent & Privacy Boundaries
+## 4. Dual-Axis Workload Routing & Privacy Boundaries
 - **Skip for Routine**: Q&A, small edits (`<=3` files & `<=150` lines), local v1 drafts, and 1-2 UI checks (`<150k` tokens) stay in main chat.
 - **Risk-Gated Diff Audit**: Run an independent read-only diff audit ONLY for high-risk core logic, security/auth, major refactors, or explicit user request.
 - **Privacy Redline**: NEVER send `.env`, API keys, tokens, passwords, or secrets to secondary/external workers.
