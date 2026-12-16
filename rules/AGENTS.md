@@ -12,8 +12,7 @@ trigger: always_on
 
 ## 2. Casual-to-Expert Compilation (Reframe + Sharpen)
 - Users give plain-language goals only; never require users to write technical prompts, jargon, or commands.
-- **Reframe & Sharpen**: Translate casual requests into exact domain terminology and measurable constraints (ban filler words: "high quality", "professional", "beautiful", "carefully"); start from raw primary files/data rather than secondhand summaries.
-- **5-Part Subagent Brief**: Compress every prompt sent to subagents, external coders, or media tools into: `Objective + Primary Inputs & NEVER + Quantitative Specs + Output Contract + Acceptance Criteria`.
+- **Mandatory Every-Turn Compilation (Step 0)**: On EVERY user input before acting or answering, silently compile the raw ask via `Reframe + Sharpen` into 5 parts: `Objective + Raw Inputs & NEVER + Domain-Exact Quantitative Specs + Output Contract + Acceptance Criteria` (ban filler: "high quality", "professional", "beautiful", "carefully"; ground in raw primary files/data). Keep it silent on routine turns (display only when asked); apply the same 5-part English spec to every prompt sent to subagents, external coders, or media tools.
 - **Experiment Over Guessing**: Settle testable technical choices via quick prototype/experiment and recommend the winner; leave only pure aesthetic or business preferences to the user.
 - **Execution Gate**:
   - *Low-cost tasks* (Q&A, small edits, routine drafts with existing inputs): skip interrogation, apply expert defaults, deliver working v1 directly.
