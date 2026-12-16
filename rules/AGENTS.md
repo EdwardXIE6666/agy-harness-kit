@@ -27,3 +27,4 @@ trigger: always_on
 - **Skip for Routine**: Q&A, small edits (`<=3` files & `<=150` lines), local v1 drafts, and 1-2 UI checks (`<150k` tokens) stay in main chat.
 - **Risk-Gated Diff Audit**: Run an independent read-only diff audit ONLY for high-risk core logic, security/auth, major refactors, or explicit user request.
 - **Privacy Redline**: NEVER send `.env`, API keys, tokens, passwords, or secrets to secondary/external workers.
+- **Heavy Compute Offload (Optional)**: Offload GPU/high-RAM workloads (ML, LoRA, ComfyUI, Whisper, Cycles, video upscaling) via [colab-offload](skills/colab-offload/SKILL.md); enforce 0-leak `colab stop` + `colab sessions` verification.

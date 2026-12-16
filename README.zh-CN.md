@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 [![Prompt Architect](https://img.shields.io/badge/核心王牌-Prompt%20Architect%20v2.0-cyan.svg)](skills/prompt-architect/SKILL.md)
 [![SSOT Rules](https://img.shields.io/badge/总控大脑-%3C%204.8%20KB%20唯一真相-indigo.svg)](rules/AGENTS.md)
+[![Colab Offload](https://img.shields.io/badge/云端算力外挂-双轨%20Colab%20零泄漏-amber.svg)](skills/colab-offload/SKILL.md)
 [![Zero Drift](https://img.shields.io/badge/Agent%20Markdown-100%25%20纯英文防幻觉-blue.svg)](rules/AGENTS.md)
 [![Cross Platform](https://img.shields.io/badge/Python%203-Win%20%7C%20macOS%20%7C%20Linux-teal.svg)](scripts/harness_doctor.py)
 
@@ -83,6 +84,20 @@
 
 ---
 
+## 🌩️ 零泄漏白嫖云端大显卡：双轨 Colab 算力卸载
+
+本地轻薄本跑 LoRA 微调、ComfyUI、Whisper 或 Blender Cycles 直接卡死；而官方 `colab-cli` 在申请 `L4`、`G4 96GB`、`A100`、`H100` 时动不动就爆上游 **HTTP `503`（`googlecolab/google-colab-cli#292`）**——更致命的是跑完忘记关机，一觉醒来白白烧光计算单元（`CCU`）。
+
+**`agy-harness-kit` 直接把云端大显卡变成一条防呆、零泄漏的本地子命令：**
+
+![Two-Track Colab Cloud GPU Offload Workflow](assets/colab_offload_flow.png)
+
+- **一轨极速 CLI（`CPU` / `T4` ~17 秒冷启动）**：自带 `COLAB_CLI_ASSIGN_RETRIES=0` 快速失败锁，绝不在 503 重试死循环里空转。
+- **二轨 Web-to-CLI 接管（`L4` / `G4 96GB` / `A100` / `H100` 零 503 通道）**：网页点一次「连接」（~5 秒），再执行 `python scripts/colab_offload.py --attach -s gpu`——`colab_attach.py` 直接把现役代理令牌注入本地 `colab-cli` 会话库，**100% 绕开官方 `#292` HTTP 503 故障**。
+- **铁血 `0.00 CCU/hr` 零泄漏关机**：自动把 `--upload` 目录打包解压到 `/content/work/`，注入 `--pip` / `--env` 并拉回 `--download` 产物；全程用 `try ... finally` 兜底，哪怕脚本崩了或超时，也强制执行 `colab stop` + `colab sessions`（确认 0 残留）+ `colab usage` 审计。
+
+---
+
 ## 🏗️ 五层架构全景
 
 ![AGY Harness Kit 五层架构大图](assets/architecture.png)
@@ -99,8 +114,11 @@
 | [`rules/lessons.md`](rules/lessons.md) | 硬上限 15 条 | 自进化复利错题本模板 |
 | [`rules/coding-executor.md`](rules/coding-executor.md) | 可选编码分流规则 | 中立版主从阈值（`<=3` 文件且 `<=150` 行直出，大重构/并行外包） |
 | [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) | 跨平台 Python 3 | 默认走 `"flash"` 极速省额的自动跨会话接力脚本 |
+| [`skills/colab-offload/SKILL.md`](skills/colab-offload/SKILL.md) | 云端显卡外挂 | 双轨 `T4` CLI 与 Web 接管 `L4/G4/A100` 算力卸载手册 + 三点零泄漏验收 |
+| [`scripts/colab_offload.py`](scripts/colab_offload.py) | 零泄漏卸载器 | 自动打包上传、远程执行、拉回产物、崩溃也强制 `colab stop` 关机 |
+| [`scripts/colab_attach.py`](scripts/colab_attach.py) | 零 503 接管桥 | 直接收编网页端现役运行时令牌进本地 `colab-cli`（绕开 `#292` 503） |
 | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | 1 秒机械体检 | 强制检查规则大小、0 中文漂移、路径/密钥脱敏与 DryRun 健康度 |
-| [`assets/`](assets) | 5 张暗黑高清图谱 | 6 维雷达对比图、双轨编译流程图、Token/缓存图、AI 主驾闭环图与五层架构图 |
+| [`assets/`](assets) | 6 张暗黑高清图谱 | 6 维雷达对比图、双轨编译流程图、Token/缓存图、AI 主驾闭环图、Colab 双轨图与五层架构图 |
 
 ---
 
@@ -117,6 +135,9 @@ cd agy-harness-kit
 
 # 3. 1 秒跑通机械护栏体检（确认 FAIL = 0）
 python scripts/harness_doctor.py --rules-dir rules --strict
+
+# 4. （可选）本地 Dry-Run 预演双轨 Colab 云端算力卸载（0 计费）
+python scripts/colab_offload.py --gpu T4 --dry-run scripts/harness_doctor.py
 ```
 
 > **如果你的 AI 还在“你推一步它动一步、一问细节就瞎猜”，直接克隆这套 `AGY Harness Kit v2.0` 装上，顺手点个 ⭐ Star 让更多玩家彻底告别保姆式调 Prompt！**

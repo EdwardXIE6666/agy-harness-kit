@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 [![Prompt Architect](https://img.shields.io/badge/Skill-Prompt%20Architect%20v2.0-cyan.svg)](skills/prompt-architect/SKILL.md)
 [![SSOT Rules](https://img.shields.io/badge/Rules-%3C%204.8%20KB%20SSOT-indigo.svg)](rules/AGENTS.md)
+[![Colab Offload](https://img.shields.io/badge/GPU%20Offload-Two--Track%20Colab-amber.svg)](skills/colab-offload/SKILL.md)
 [![Zero Drift](https://img.shields.io/badge/Agent%20Markdown-100%25%20English--Only-blue.svg)](rules/AGENTS.md)
 [![Cross Platform](https://img.shields.io/badge/Python%203-Win%20%7C%20macOS%20%7C%20Linux-teal.svg)](scripts/harness_doctor.py)
 
@@ -75,6 +76,20 @@ Most "prompt enhancer" skills just sprinkle synonyms like *"cinematic, ultra-det
 
 ---
 
+## 🌩️ Zero-Leak Cloud GPU Offload: Two-Track Colab Engine
+
+Local laptops choke on LoRA fine-tuning, ComfyUI, Whisper large-v3, and Blender Cycles. Meanwhile, raw `colab-cli` breaks on high-tier GPUs (`L4`, `G4 96GB`, `A100`, `H100`) with upstream **HTTP `503` on `/tun/m/assign` (`googlecolab/google-colab-cli#292`)** — and forgotten VMs silently burn paid compute units (`CCUs`) overnight.
+
+**`agy-harness-kit` turns cloud GPUs into a zero-friction, zero-leak local subprocess:**
+
+![Two-Track Colab Cloud GPU Offload Workflow](assets/colab_offload_flow.png)
+
+- **Track 1 (`CPU` / `T4` ~17s CLI Boot)**: Automated cold-start with `COLAB_CLI_ASSIGN_RETRIES=0` fast-fail protection.
+- **Track 2 (`L4` / `G4 96GB` / `A100` / `H100` Zero-503 Bridge)**: Click **Connect** once in Colab Web UI (`~5s`), then run `python scripts/colab_offload.py --attach -s gpu` — `colab_attach.py` hijacks the live server proxy token directly into local `colab-cli` state, **100% bypassing `#292` HTTP 503**.
+- **Guaranteed `0.00 CCU/hr` Teardown**: Auto-zips `--upload` directories into `/content/work/`, injects `--pip` / `--env`, pulls `--download` outputs, and wraps execution in an unbreakable `try ... finally` block that executes `colab stop` + `colab sessions` + `colab usage` even on crash or timeout.
+
+---
+
 ## 🏗️ 5-Layer Architecture
 
 ![AGY Harness Kit 5-Layer Architecture](assets/architecture.png)
@@ -91,8 +106,11 @@ Most "prompt enhancer" skills just sprinkle synonyms like *"cinematic, ultra-det
 | [`rules/lessons.md`](rules/lessons.md) | Hard Cap 15 Bullets | Self-evolving compounding mistake memory |
 | [`rules/coding-executor.md`](rules/coding-executor.md) | Optional Split Rule | Vendor-neutral threshold (`<=3 files & <=150 lines` direct vs external coder) |
 | [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) | Cross-Platform Py 3 | Fast `"flash"` automated continuation conversation handoff |
+| [`skills/colab-offload/SKILL.md`](skills/colab-offload/SKILL.md) | Cloud GPU Skill | Two-track `T4` CLI & Web-to-CLI `L4/G4/A100` offload playbook + 0-leak proof gate |
+| [`scripts/colab_offload.py`](scripts/colab_offload.py) | Zero-Leak Runner | Auto-zips inputs, runs remote `.py`/`.ipynb`, pulls artifacts, guarantees `colab stop` |
+| [`scripts/colab_attach.py`](scripts/colab_attach.py) | Zero-503 Bridge | Adopts live Colab Web UI runtime tokens into `colab-cli` (bypasses issue `#292`) |
 | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | 1-Second Guardrail | Verifies rule size, 0 CJK drift, zero leaked paths/secrets, and dry-run health |
-| [`assets/`](assets) | 5 Dark-Mode Visuals | `benchmark.png`, `prompt_architect_flow.png`, `token_economics.png`, `guardrail_lifecycle.png`, `architecture.png` |
+| [`assets/`](assets) | 6 Dark-Mode Visuals | `benchmark.png`, `prompt_architect_flow.png`, `token_economics.png`, `guardrail_lifecycle.png`, `colab_offload_flow.png`, `architecture.png` |
 
 ---
 
@@ -109,6 +127,9 @@ cd agy-harness-kit
 
 # 3. Verify 100/100 mechanical hygiene in 1 second
 python scripts/harness_doctor.py --rules-dir rules --strict
+
+# 4. (Optional) Dry-run Two-Track Colab Cloud GPU offload locally (0 billing)
+python scripts/colab_offload.py --gpu T4 --dry-run scripts/harness_doctor.py
 ```
 
 > **If AGY Harness Kit v2.0 + `prompt-architect` just turned your sloppy 1-liners into Top-1% engineering deliverables, drop a ⭐ Star and stop letting bare AI waste your tokens.**
