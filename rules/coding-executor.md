@@ -9,6 +9,7 @@ Use this optional rule when pairing a primary interactive agent with an external
 ## 1. Routing Threshold
 - **Main Agent Direct (default for speed)**: changes touching `<=3` files AND `<=150` estimated changed lines; trivial tweaks; agent config/docs/non-code work; explicit `"edit directly"` request; or external executor auth/quota/timeout fallback (never retry blindly).
 - **Delegate to External Coder**: changes touching `>3` core files OR `>150` estimated changed lines, multi-layer refactors, bulk test generation, parallel independent modules, or explicit delegation request.
+- **Non-Git Workspaces**: if a code task exceeds the delegation threshold without `.git`, do not silently bypass fences; offer `python scripts/init_project_harness.py --git <dir>` first or confirm with the user before broad direct edits.
 
 ## 2. Responsibilities & Sizing Gate
 - **Plan Phase**: clarify scope, decompose, lock interfaces/briefs/owned files/verify commands (read-only scouting only).
@@ -26,4 +27,4 @@ Use this optional rule when pairing a primary interactive agent with an external
 
 ## 4. Deterministic Harness & Telemetry Ledger
 - **Execution Fences**: Pass explicit `--owned`, `--forbidden`, and `--verify-cmd` to every worker slice; enforce post-edit syntax backpressure (`py_compile` / `node --check` / JSON / conflict markers), `3x` cross-edit STALL abort, bash-spin abort, and assertion-integrity guards (no silent test deletions or skips).
-- **Rolling-Window Telemetry**: Append 1 JSONL record per real run (`status`, `tier`, `durationSec`, `turns`, `blocked`, `syntaxFixups`; never pollute during `--dry-run` or unit tests). Audit the last 20 runs with `python scripts/telemetry_audit.py --log <jsonl>` (`>=25%` fast-tier offload, `<=25%` abnormal exit rate).
+- **Rolling-Window Telemetry**: Append 1 JSONL record per real run (`source: "prod"`, `status`, `tier`, `durationSec`, `turns`, `blocked`, `syntaxFixups`; never pollute during `--dry-run`, evals, or unit tests). Audit the last 20 `prod` runs with `python scripts/telemetry_audit.py --log <jsonl>` (`>=75%` pass rate, `>=25%` fast-tier offload, `<=25%` abnormal exits including `verify_failed`, `fence_violation`, and `assertion_guard_failed`).

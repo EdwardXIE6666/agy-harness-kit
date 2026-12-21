@@ -28,7 +28,7 @@ def main() -> int:
     parser.add_argument("--title", required=True, help="Short title for the continuation conversation.")
     parser.add_argument("--summary", default="", help="Compact 3-line handoff summary.")
     parser.add_argument("--summary-file", default="", help="Optional UTF-8 file containing the handoff summary.")
-    parser.add_argument("--model", default="flash", help="Model tier alias or ID (default: flash).")
+    parser.add_argument("--model", default="", help="Optional model tier alias or ID (default: empty = inherit current model, no silent downgrade).")
     parser.add_argument("--dry-run", action="store_true", help="Print request URI and UTF-8 JSON payload without calling API.")
     args = parser.parse_args()
 
@@ -53,10 +53,11 @@ def main() -> int:
 
     payload: dict = {
         "title": f"Continue: {args.title}",
-        "model": args.model,
         "tags": ["auto-handoff"],
         "prompt": [{"text": prompt_text}],
     }
+    if args.model.strip():
+        payload["model"] = args.model.strip()
     if project_id and project_id != "outside-of-project":
         payload["projectId"] = project_id
 

@@ -5,11 +5,12 @@
 ### **Bare AI Plays Like a Nervous Intern. Strap This Exoskeleton On, and It Runs the Whole Engineering Org.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/Release-v2.2%20Closed--Loop-cyan.svg)](scripts/harness_doctor.py)
-[![SSOT Rules](https://img.shields.io/badge/Rules-%3C4.5%20KB%20SSOT-indigo.svg)](rules/AGENTS.md)
-[![Closed-Loop Doctor](https://img.shields.io/badge/Doctor-100%2F100%20Gate-emerald.svg)](scripts/harness_doctor.py)
+[![Release](https://img.shields.io/badge/Release-v2.3%20Live%20Guardrails-cyan.svg)](scripts/harness_doctor.py)
+[![SSOT Rules](https://img.shields.io/badge/Rules-%3C4.8%20KB%20SSOT-indigo.svg)](rules/AGENTS.md)
+[![Closed-Loop Doctor](https://img.shields.io/badge/Doctor-9--Check%20100%2F100-emerald.svg)](scripts/harness_doctor.py)
+[![Live Hook Suite](https://img.shields.io/badge/Live%20Hooks-18%2F18%20PASS-violet.svg)](scripts/test_hook.mjs)
+[![Held-Out Routing](https://img.shields.io/badge/Held--Out%20pass%401-100.0%25-emerald.svg)](assets/v23_quantitative_lift.png)
 [![Colab Red-Team](https://img.shields.io/badge/Colab%20Red--Team-7%2F7%200--CCU-amber.svg)](scripts/verify_colab_rules.py)
-[![Zero Drift](https://img.shields.io/badge/Agent%20Markdown-100%25%20English--Only-blue.svg)](rules/AGENTS.md)
 
 **English** | **[简体中文](README.zh-CN.md)**
 
@@ -45,6 +46,22 @@ Same frontier model family. Identical casual 1-line prompts. Zero user hand-hold
 
 ![Token, KV-Cache and Cost Economics](assets/token_economics.png)
 
+### 📈 v2.2 → v2.3 Empirical Quantitative Lift & 7-Day Telemetry Forensics
+
+Verified across cross-day held-out routing (`22` unseen cases × `3` trials, anti-contamination `4-gram Jaccard = 0.072 < 0.25`), real autonomous E2E coding/security tasks, and **7-day production transcript forensics (`45` sessions / `5,193` tool turns / `6,155` warm cache turns)**:
+
+![AGY Harness Kit v2.2 to v2.3 Empirical Quantitative Lift](assets/v23_quantitative_lift.png)
+
+| Production Metric | `v2.2` Baseline | ⚡ **`v2.3` Hardened** | Quantitative Lift / Mechanical Fix |
+| :--- | :---: | :---: | :--- |
+| **Held-Out Routing `pass@1`** (`22 × 3`, `0%` leak) | `88.3%` | **`100.0%`** | **`+11.7 pp`** (`+4.5 pp` vs fair ctrl `95.5%`, **`-0.19s`** router latency) |
+| **3-Trial Stability `pass^3` & `F1`** | `85.0%` · `0.978` | **`100.0%` · `1.000`** | **`+15.0 pp`** stability · **`0.0%`** negative false positives |
+| **Autonomous Agentic E2E** | Manual checks | **`100.0%` (`3/3 + 2/2`)** | Autonomous unseen bugfix / fence / verify gates (`5.0` avg turns) |
+| **Usable Context Runway** | `150K / 16t` (`"flash"`) | **`410K / 512K (80%)`** | **`+173%`** runway · `90%` urgent / `<60%` reset · **no silent `"flash"` downgrade** |
+| **Warm KV-Cache Hit & Cold Breaks** (`n=6,155`) | `88.3%` · `6.6%` cold | **`93.8%` · `2.4%` cold** | **`-63.6%`** cold breaks (`235` `model_switch` resets eliminated in single-model steady state) |
+| **Live Hook Guardrail Suite** | `0` runtime hooks | **`18/18 PASS`** (`0` `*`) | `PreToolUse(manage_task)` blocks **`60.7%`** poll spin; mid-turn `inv>=2` catches serial chains |
+| **Prompt Surface Discipline** | `52` skills (`95/100`) | **`40` skills (`100/100`)** | **`-23.1%`** prompt bloat · **`9-Check 100/100`** Closed-Loop Doctor v2.3 |
+
 ### 🧭 Positioning in the 2026 Harness Landscape
 
 | Approach | Spec Compilation | Cognitive Routing | Compute / GPU Offload | Trust & Proof Gates | Footprint |
@@ -67,18 +84,21 @@ cd agy-harness-kit
 #    (Antigravity, Claude Code, Cursor, Codex, or your project root)
 #    Optional: set <USER_LANGUAGE> and <USER_ADDRESS> in rules/AGENTS.md
 
-# 3. Verify 100/100 Closed-Loop Doctor hygiene (8 checks: CJK, budgets, skills, leaks, sync, handoff, 7-attack Colab, telemetry)
+# 3. Verify 100/100 Closed-Loop Doctor v2.3 hygiene (9 checks: CJK, budgets, skills, full sanitization, sync, no-flash handoff, 7-attack Colab, strict prod telemetry, 18/18 live hooks)
 python scripts/harness_doctor.py --rules-dir rules --strict
 
-# 4. Run the 7-attack 0-CCU Colab guardrail red-team suite offline
+# 4. Run the 18-test real-time lifecycle hook suite (80%/90% context gate + mid-turn efficiency + PreToolUse poll block)
+node scripts/test_hook.mjs
+
+# 5. Run the 7-attack 0-CCU Colab guardrail red-team suite offline
 python scripts/verify_colab_rules.py
 
-# 5. (Optional) Dry-run Axis-B Colab Cloud GPU offload locally (AST auto-route + L4,A100 + 0 billing)
+# 6. (Optional) Dry-run Axis-B Colab Cloud GPU offload locally (AST auto-route + L4,A100 + 0 billing)
 python scripts/colab_offload.py --route auto --gpu L4,A100 --dry-run scripts/harness_doctor.py
 
-# 6. (Optional) Audit rolling telemetry self-test or scaffold into any repo in 1s
+# 7. (Optional) Audit strict prod telemetry self-test or scaffold into any repo in 1s (with optional safe --git)
 python scripts/telemetry_audit.py --self-test
-python scripts/init_project_harness.py /path/to/your-project
+python scripts/init_project_harness.py --git /path/to/your-project
 ```
 
 ---
@@ -92,7 +112,7 @@ How **one sloppy 5-word prompt** flows end-to-end without dropping standards or 
 2. **Layer 2 · Spec Compilation Plane (`skills/prompt-architect/`)** reframes vague words into 8–12 precision terms + quantitative schema parameters, emitting a 10s decision card (`Surface A`) and disk blueprint (`Surface B`).
 3. **Layer 3 · Dual-Axis Workload Routing (`coding-executor.md` + `colab-offload/`)** dispatches *who thinks* (**Axis A: Cognitive Routing**) and *where it runs* (**Axis B: Local vs Cloud GPU Offload**) as one unified router.
 4. **Layer 4 · Verification & Trust Boundary (`harness_doctor.py`)** enforces real test diffs, 0-leak GPU shutdowns, 7-attack 0-CCU red-team checks, privacy redlines, and the 4-Line Delivery Receipt Card + 3-Bullet Coaching block.
-5. **Layer 5 · Compounding Memory & Lifecycle (`lessons.md` + `handoff_new_chat.py`)** crystallizes fixes into `<=15` hard bullets, promotes machine-checkable rules into `harness_doctor.py`, and rotates stale contexts via `"flash"` auto-handoff.
+5. **Layer 5 · Compounding Memory & Lifecycle (`lessons.md` + `handoff_new_chat.py` + `harness_guard_hook.mjs`)** crystallizes fixes into `<=15` hard bullets, promotes machine-checkable rules into `harness_doctor.py` + live hooks, and rotates sessions cleanly at `>=80%` (`~410K/512K`) with zero silent model downgrades.
 
 ---
 
@@ -145,13 +165,14 @@ Local machines choke on LoRA fine-tuning, ComfyUI, Whisper large-v3, and Blender
 
 ---
 
-## 🔁 Closed-Loop Doctor Expansion & Rolling Telemetry
+## 🔁 Closed-Loop Doctor v2.3, Live Lifecycle Hooks & Strict Prod Telemetry
 
-![Closed-Loop Doctor Expansion](assets/closed_loop_doctor.png)
+![Closed-Loop Doctor & Live Hook Expansion v2.3](assets/closed_loop_doctor.png)
 
-Instead of letting prompt rules bloat as you hit edge cases, **v2.2 graduates machine-checkable lessons into zero-cost executable probes**:
-1. **8-Check 100-Point Doctor (`scripts/harness_doctor.py`)**: Enforces 0-CJK rules, `AGENTS.md` / `lessons.md` budgets, skill frontmatter & dedup hygiene, path/secret sanitization across `.md` + `.py`, cross-doc contract sync, auto-handoff dry-run, 7-attack Colab red-team, and rolling telemetry audit.
-2. **Rolling-Window Telemetry Ledger (`scripts/telemetry_audit.py`)**: Audits the trailing 20 worker runs (`>=25%` fast-tier offload, `<=25%` abnormal STALL/spin exits) while keeping `--dry-run` and unit tests 100% isolated from production logs.
+Instead of letting prompt rules bloat as you hit edge cases, **v2.3 graduates both static invariants and live token-waste patterns into zero-overhead executable probes & circuit breakers**:
+1. **9-Check 100-Point Doctor v2.3 (`scripts/harness_doctor.py`)**: Enforces 0-CJK across rules/skills/hooks, `AGENTS.md` / `lessons.md` budgets, skill hygiene, full `.md/.py/.mjs/.json` path & secret sanitization, cross-doc sync, no-silent-flash handoff dry-run, 7-attack Colab red-team, strict `source=="prod"` telemetry, and `18/18` live hook guardrails.
+2. **Real-Time Lifecycle Hooks (`hooks/hooks.json` + `scripts/harness_guard_hook.mjs`)**: Zero wildcard (`*`) hot-path overhead. Runs `SessionStart` workspace checks, `PreInvocation` `80%/90%` context gating + mid-turn (`invocationNum >= 2`) per-bucket efficiency nudges (serial `run_command` / `read_file` / solo meta), and a narrow `PreToolUse("manage_task")` hard-deny circuit breaker blocking repeated status polling in the same turn.
+3. **Strict Prod Telemetry Ledger (`scripts/telemetry_audit.py`)**: Filters strictly to `source == "prod"` runs (excluding `eval`/`dry_run` noise), verifying `>=75%` pass rate, `>=25%` fast-tier offload, `<=25%` abnormal exits (including `verify_failed`, `fence_violation`, `assertion_guard_failed`), and `eq/ok` billable token yield.
 
 ---
 
@@ -162,7 +183,7 @@ Instead of letting prompt rules bloat as you hit edge cases, **v2.2 graduates ma
 - **🧠 AI-First Driver + 3 Pause Gates**: Runs low-risk reversible loops (`scout -> build -> verify -> fix -> v1`) autonomously; pauses ONLY for irreversible/paid actions, taste/business forks (`1/2/Go`), or human auth/CAPTCHA blockers.
 - **🩺 Benchmark First & Standalone 3-Bullet Micro-Coaching**: Checks SOTA patterns before inventing, and closes every non-trivial pitch, strategy fork, or delivery with a dedicated 3-bullet block (*Ordinary vs. Top-Tier + Named Primitive | Hidden Trap | Reusable Mental Model*).
 - **📋 Mandatory 4-Line Receipt Card + Coaching Block**: `Benchmark/Source | Artifacts/Links | Machine Proof (cmd+output) | Risks/Decisions` paired with the standalone 3-bullet Micro-Coaching block—zero fake "done" claims.
-- **📈 Self-Evolving `lessons.md` + `"flash"` Auto-Handoff**: Compacts mistakes into `<=15` hard bullets ([`lessons.md`](rules/lessons.md)), graduates machine-checkable items into Doctor probes, and rotates threads at `15–20` turns / `>150k` tokens using fast `"flash"` handoff ([`handoff_new_chat.py`](scripts/handoff_new_chat.py)).
+- **📈 Self-Evolving `lessons.md` + 80% Auto-Handoff**: Compacts mistakes into `<=15` hard bullets ([`lessons.md`](rules/lessons.md)), graduates machine-checkable items into Doctor probes & live hooks, and rotates threads cleanly at `>=80%` (`~410K/512K`) via [`handoff_new_chat.py`](scripts/handoff_new_chat.py) with zero silent `"flash"` downgrade.
 
 ### 🔒 Core Invariants vs. Pluggable Extensions & Trust Model
 
@@ -190,13 +211,15 @@ Instead of letting prompt rules bloat as you hit edge cases, **v2.2 graduates ma
 | **L3 · Axis B** | [`scripts/colab_ssh_guard.py`](scripts/colab_ssh_guard.py) | Fail-Closed SSH Guard | Blocks unattached/CPU SSH sessions from silently spawning stray Colab VMs |
 | **L3 · Axis B** | [`scripts/colab_monitor.py`](scripts/colab_monitor.py) | Live GPU Monitor | Non-blocking remote PID liveness, VRAM, and log telemetry inspector |
 | **L3 · Axis B** | [`scripts/test_colab_fast_path.py`](scripts/test_colab_fast_path.py) | 8-Test Transport Suite | Verifies chunked transfer, stalled-stream recovery, PID liveness & timeout retries |
-| **L4 · Trust** | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | **100/100 Doctor v2.2** | 8-check verifier: CJK, budgets, skill hygiene, leaks, cross-doc sync, handoff, 7-attack Colab, telemetry |
+| **L4 · Trust** | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | **100/100 Doctor v2.3** | 9-check verifier: CJK, budgets, skills, full sanitization, sync, no-flash handoff, 7-attack Colab, strict telemetry, 18/18 hooks |
+| **L4 · Live Hooks** | [`hooks/hooks.json`](hooks/hooks.json) + [`harness_guard_hook.mjs`](scripts/harness_guard_hook.mjs) | **Real-Time Guardrails** | `SessionStart`, `80%/90%` context gate, mid-turn `inv>=2` batch/spin nudge & narrow `PreToolUse(manage_task)` poll hard-block |
+| **L4 · Hook Tests** | [`scripts/test_hook.mjs`](scripts/test_hook.mjs) | **18/18 Unit Suite** | Hermetic tests for context gates, `<60%` reset, mid-turn nudges, per-bucket debounce & `PreToolUse` poll blocking |
 | **L4 · Red-Team** | [`scripts/verify_colab_rules.py`](scripts/verify_colab_rules.py) | **7-Attack 0-CCU Suite** | Verifies SSH guard, `L4,A100`, T4-BF16 pre/post-probe blocks, `.env` guard & Doctor consistency |
-| **L4 · Scaffold** | [`scripts/init_project_harness.py`](scripts/init_project_harness.py) | 1-Second Bootstrap | Auto-detects Node/Python/Rust/Go proof commands and scaffolds repo harness |
+| **L4 · Scaffold** | [`scripts/init_project_harness.py`](scripts/init_project_harness.py) | 1-Second Bootstrap | Auto-detects Node/Python/Rust/Go proof commands, scaffolds repo harness + optional safe `--git` init |
 | **L5 · Templates** | [`templates/project/`](templates/project) | 3 Repo Starter Files | Drop-in `AGENTS.md`, `PROJECT_MAP.md` (`<=100L`), and compact `verify_receipt.py` |
-| **L5 · Memory** | [`rules/lessons.md`](rules/lessons.md) | Hard Cap 15 Bullets | Self-evolving compounding mistake memory + Doctor graduation rule |
-| **L5 · Lifecycle** | [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) | Cross-Platform Py 3 | Fast `"flash"` automated continuation conversation handoff |
-| **Visuals** | [`assets/`](assets) | **7 Dark-Mode Visuals** | `benchmark.png`, `token_economics.png`, `architecture.png`, `prompt_architect_flow.png`, `colab_offload_flow.png`, `guardrail_lifecycle.png`, `closed_loop_doctor.png` |
+| **L5 · Memory** | [`rules/lessons.md`](rules/lessons.md) | 10/15 Hard Cap | Self-evolving compounding mistake memory + Doctor/hook graduation rule |
+| **L5 · Lifecycle** | [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) | Cross-Platform Py 3 | 80% ceiling automated continuation handoff (inherits active model; no silent `"flash"` downgrade) |
+| **Visuals** | [`assets/`](assets) | **8 Dark-Mode Visuals** | `v23_quantitative_lift.png`, `benchmark.png`, `token_economics.png`, `architecture.png`, `prompt_architect_flow.png`, `colab_offload_flow.png`, `guardrail_lifecycle.png`, `closed_loop_doctor.png` |
 
 ---
 

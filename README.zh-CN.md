@@ -5,11 +5,12 @@
 ### **裸跑 AI 只是唯唯诺诺的实习生；装上这套外骨骼，它从编译规格到双轴算力调度一人包圆。**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/版本-v2.2%20闭环自检版-cyan.svg)](scripts/harness_doctor.py)
-[![SSOT Rules](https://img.shields.io/badge/总控大脑-%3C4.5%20KB%20唯一真相-indigo.svg)](rules/AGENTS.md)
-[![Closed-Loop Doctor](https://img.shields.io/badge/机械体检-100%2F100%20门禁-emerald.svg)](scripts/harness_doctor.py)
+[![Release](https://img.shields.io/badge/版本-v2.3%20实时护栏版-cyan.svg)](scripts/harness_doctor.py)
+[![SSOT Rules](https://img.shields.io/badge/总控大脑-%3C4.8%20KB%20唯一真相-indigo.svg)](rules/AGENTS.md)
+[![Closed-Loop Doctor](https://img.shields.io/badge/机械体检-9项%20100%2F100-emerald.svg)](scripts/harness_doctor.py)
+[![Live Hook Suite](https://img.shields.io/badge/实时钩子-18%2F18%20PASS-violet.svg)](scripts/test_hook.mjs)
+[![Held-Out Routing](https://img.shields.io/badge/盲测路由%20pass%401-100.0%25-emerald.svg)](assets/v23_quantitative_lift.png)
 [![Colab Red-Team](https://img.shields.io/badge/Colab%20红队-7%2F7%20零耗额拦截-amber.svg)](scripts/verify_colab_rules.py)
-[![Zero Drift](https://img.shields.io/badge/Agent%20Markdown-100%25%20纯英文防幻觉-blue.svg)](rules/AGENTS.md)
 
 **[English](README.md)** | **简体中文**
 
@@ -45,6 +46,22 @@
 
 ![Token 与 KV-Cache 经济性实测图](assets/token_economics.png)
 
+### 📈 v2.2 → v2.3 实证量化提升 & 7 天生产遥测取证
+
+跨日盲测路由（`22` 道未见用例 × `3` 次重复，防污染检验 `4-gram Jaccard = 0.072 < 0.25`）、真实自治 E2E 编程/安全任务，以及 **7 天 45 个真实生产会话（`5,193` 次工具回合 / `6,155` 次热缓存回合）**全量归因实证：
+
+![AGY Harness Kit v2.2 到 v2.3 实证量化提升图谱](assets/v23_quantitative_lift.png)
+
+| 生产量化维度 | `v2.2` 基线 | ⚡ **`v2.3` 硬化版** | 量化提升与机械根因修复 |
+| :--- | :---: | :---: | :--- |
+| **盲测路由 `pass@1`**（`22 × 3`，`0%` 泄露） | `88.3%` | **`100.0%`** | **`+11.7 pp`**（超公平对照组 `95.5%` 达 `+4.5 pp`，路由延迟 **`-0.19s`**） |
+| **3 次稳定性 `pass^3` & `F1`** | `85.0%` · `0.978` | **`100.0%` · `1.000`** | **`+15.0 pp`** 稳定性 · **`0.0%`** 负样本误触 |
+| **自治 Agentic E2E 闭环** | 手工核验 | **`100.0%`（`3/3 + 2/2`）** | 未知 Bug 修复 / 写围栏 / 硬验证全自动过关（均值 `5.0` 轮） |
+| **单会话有效上下文跑道** | `150K / 16 轮`（`"flash"`） | **`410K / 512K (80%)`** | **`+173%`** 跑道 · `90%` 紧急 / `<60%` 复位 · **取消静默 `"flash"` 降级** |
+| **热 KV-Cache 命中 & 冷崩率**（`n=6,155`） | `88.3%` · `6.6%` 冷崩 | **`93.8%` · `2.4%` 冷崩** | **`-63.6%`** 冷崩骤降（单模型稳态消除 `235` 次双模型切换清缓存） |
+| **实时生命周期钩子套件** | `0` 运行时钩子 | **`18/18 PASS`**（`0` `*`） | `PreToolUse(manage_task)` 硬熔断 **`60.7%`** 轮询空转；盘中 `inv>=2` 截断串行链 |
+| **提示词表面积与技能纪律** | `52` 技能（`95/100`） | **`40` 技能（`100/100`）** | **`-23.1%`** 常驻提示词瘦身 · **9 项 `100/100`** 闭环体检 v2.3 |
+
 ### 🧭 2026 主流 Agent 框架生态卡位对比
 
 | 方案流派 | 规格编译能力 | 认知/代理分流 | 算力/云端 GPU 分流 | 验收与安全边界 | 接入体量 |
@@ -67,18 +84,21 @@ cd agy-harness-kit
 #    （Antigravity 插件、Claude Code、Cursor、Codex 或项目根目录）
 #    可选：在 rules/AGENTS.md 中修改 <USER_LANGUAGE> 与 <USER_ADDRESS>
 
-# 3. 1 秒跑通 100/100 闭环机械体检（8 大维度：纯英文、预算、技能卫生、脱敏、契约同步、接力、7 项红队、遥测）
+# 3. 1 秒跑通 100/100 闭环机械体检 v2.3（9 大维度：纯英文、预算、技能卫生、全仓脱敏、契约同步、无降级接力、7 项红队、严苛生产遥测、18/18 实时钩子）
 python scripts/harness_doctor.py --rules-dir rules --strict
 
-# 4. 离线 0 CCU 跑通 Colab 7 项对抗红队测试
+# 4. 跑通 18 项实时生命周期钩子单测（80%/90% 门禁 + 盘中合批纠偏 + PreToolUse 轮询硬熔断）
+node scripts/test_hook.mjs
+
+# 5. 离线 0 CCU 跑通 Colab 7 项对抗红队测试
 python scripts/verify_colab_rules.py
 
-# 5. （可选）本地 0 计费 Dry-Run 预演「算力分流轴」L4,A100 自动路由
+# 6. （可选）本地 0 计费 Dry-Run 预演「算力分流轴」L4,A100 自动路由
 python scripts/colab_offload.py --route auto --gpu L4,A100 --dry-run scripts/harness_doctor.py
 
-# 6. （可选）遥测账本自检 & 1 秒给任意业务项目初始化护栏
+# 7. （可选）生产遥测自检 & 1 秒给任意业务项目初始化护栏（支持安全 --git 初始化）
 python scripts/telemetry_audit.py --self-test
-python scripts/init_project_harness.py /path/to/your-project
+python scripts/init_project_harness.py --git /path/to/your-project
 ```
 
 ---
@@ -92,7 +112,7 @@ python scripts/init_project_harness.py /path/to/your-project
 2. **第二层 · 规格编译平面（`skills/prompt-architect/`）**：消灭水词，强行升维 8–12 个硬核术语与量化 Schema，向你交 10 秒 `1/2/Go` 简报（`Surface A`），向执行端落盘独立 `.md` 蓝图（`Surface B`）。
 3. **第三层 · 双轴工作分流平面（`coding-executor.md` + `colab-offload/`）**：把「**谁来想/拆多少块（认知分流轴 A）**」与「**在哪里算/上不上大显卡（算力分流轴 B）**」统一到同一套分流中枢下协同调度。
 4. **第四层 · 验真与信任边界（`harness_doctor.py`）**：锁死真测试 Diff、云端虚拟机 `0.00 CCU/hr` 零泄漏关机、7 项 0-CCU 红队测试、密钥隐私红线与 4 行交付回执卡 + 3 条微教学。
-5. **第五层 · 复利记忆与上下文生命周期（`lessons.md` + `handoff_new_chat.py`）**：踩过的坑永久硬化成 `<=15` 条规则，可机检条目直接升维进 `harness_doctor.py`，窗口变肥时自动切 `"flash"` 极速接力。
+5. **第五层 · 复利记忆与上下文生命周期（`lessons.md` + `handoff_new_chat.py` + `harness_guard_hook.mjs`）**：踩过的坑永久硬化成 `<=15` 条规则，可机检条目升维进 `harness_doctor.py` 与盘中实时钩子，会话达 `>=80%`（`~410K/512K`）自动无损接力、零静默降级。
 
 ---
 
@@ -145,13 +165,14 @@ python scripts/init_project_harness.py /path/to/your-project
 
 ---
 
-## 🔁 闭环自检扩展（Closed-Loop Doctor）与滚动遥测
+## 🔁 闭环自检 v2.3（Closed-Loop Doctor）、实时钩子与严苛生产遥测
 
-![Closed-Loop Doctor Expansion](assets/closed_loop_doctor.png)
+![闭环体检与实时生命周期钩子扩展 v2.3](assets/closed_loop_doctor.png)
 
-普通框架越用越臃肿，因为每次踩坑都在往 Prompt 里加字；**v2.2 把可机检的错题直接升维成零 Token 成本的代码探针**：
-1. **8 项 100 分制闭环体检（`scripts/harness_doctor.py`）**：一键机检纯英文规则、规则与错题本预算、技能去重与 frontmatter 规范、`.md`+`.py` 全量防泄密扫描、跨文档契约对齐、跨窗接力 DryRun、Colab 7 项红队及滚动遥测。
-2. **滑动窗口遥测账本（`scripts/telemetry_audit.py`）**：自动审计最近 20 次子执行器运行记录（轻量模型卸载率 `>=25%`、STALL/空转异常率 `<=25%`），且严格隔离 `--dry-run` 与单元测试，绝不污染生产账本。
+普通框架越用越臃肿，因为每次踩坑都在往 Prompt 里加字；**v2.3 把静态不变量与盘中 Token 损耗一并升维成零开销探针与实时熔断器**：
+1. **9 项 100 分制闭环体检 v2.3（`scripts/harness_doctor.py`）**：一键机检全仓纯英文（规则/技能/钩子）、预算、技能卫生、`.md/.py/.mjs/.json` 全量脱敏、契约对齐、无静默降级接力 DryRun、Colab 7 项红队、严格 `source=="prod"` 遥测与 `18/18` 实时钩子单测。
+2. **实时生命周期钩子（`hooks/hooks.json` + `scripts/harness_guard_hook.mjs`）**：严禁通配符 `*`（零热路径工具延迟）。包含 `SessionStart` 裸项目体检、`PreInvocation` 80%/90% 满窗接力与盘中（`inv>=2`）串行命令/读文件/空回合分桶纠偏，以及精准匹配 `"manage_task"` 的 `PreToolUse` 轮询硬熔断（同回合第 2 次查询直接 `deny`）。
+3. **严格生产遥测账本（`scripts/telemetry_audit.py`）**：强过滤 `source == "prod"`（彻底剥离 `eval`/`dry_run` 噪声），核验通过率 `>=75%`、轻量卸载率 `>=25%`、异常率 `<=25%`（涵盖 `verify_failed` / `fence_violation` / `assertion_guard_failed`）及 `eq/ok` 账单产出比。
 
 ---
 
@@ -162,7 +183,7 @@ python scripts/init_project_harness.py /path/to/your-project
 - **🧠 AI-First 主驾 + 3 闸门**：低风险可逆闭环全自动跑通，**只在「花钱/不可逆动作」「商业/审美分叉（`1/2/Go`）」「登录/物理卡点」叫你拍板**。
 - **🏆 强制抄大佬作业 + 独立 3 条高维微教学卡片**：先核查头部方案再动手；每次非琐碎提案、路线决策或交付结尾强制独立输出 3 条精炼教学（*普通做法 vs 业内头部原语 | 最易踩的隐形坑 | 1 句话可迁移心法*）。
 - **📋 硬交付 4 行回执卡 + 教学模块**：`对标来源 | 阶段产物 | 机器验真 | 风险与待拍板` 配独立 3 条高维微教学模块——彻底封死 AI “表演式合规”。
-- **📈 15 条错题本 + `"flash"` 极速接力**：复利沉淀踩坑经验（[`lessons.md`](rules/lessons.md)），可机检规则自动升维进 Doctor 探针，长会话到 `15–20` 轮或 `>150k` tokens 自动走 `"flash"` 跨窗接力（[`handoff_new_chat.py`](scripts/handoff_new_chat.py)），砍掉隐形 `xhigh` 烧额。
+- **📈 15 条错题本 + 80% 满窗无损接力**：复利沉淀踩坑经验（[`lessons.md`](rules/lessons.md)），可机检规则自动升维进 Doctor 探针与盘中钩子，长会话达 `>=80%`（`~410K/512K`）自动经 [`handoff_new_chat.py`](scripts/handoff_new_chat.py) 无损换窗（继承当前模型，杜绝静默降级 `"flash"`）。
 
 ### 🔒 核心不变量 vs 可插拔扩展与安全红线
 
@@ -190,13 +211,15 @@ python scripts/init_project_harness.py /path/to/your-project
 | **L3 · 算力轴 B** | [`scripts/colab_ssh_guard.py`](scripts/colab_ssh_guard.py) | Fail-Closed SSH 守卫 | 阻断未挂载或纯 CPU 会话误触 `colab ssh` 静默开空机 |
 | **L3 · 算力轴 B** | [`scripts/colab_monitor.py`](scripts/colab_monitor.py) | 实时显存监控器 | 非阻塞巡检远端进程存活、GPU 显存与传输日志 |
 | **L3 · 算力轴 B** | [`scripts/test_colab_fast_path.py`](scripts/test_colab_fast_path.py) | 8 项传输回归测试 | 覆盖分片直传、断流自动切块恢复、远端 PID 探活与超时重试 |
-| **L4 · 信任门** | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | **100/100 体检 v2.2** | 8 维机检：纯英文、预算、技能卫生、`.md/.py` 脱敏、契约同步、接力、7 项红队、遥测 |
+| **L4 · 信任门** | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) | **100/100 体检 v2.3** | 9 维机检：纯英文、预算、技能卫生、全仓脱敏、契约同步、无降级接力、7 项红队、严苛遥测、18/18 实时钩子 |
+| **L4 · 实时钩子** | [`hooks/hooks.json`](hooks/hooks.json) + [`harness_guard_hook.mjs`](scripts/harness_guard_hook.mjs) | **盘中零延迟护栏** | `SessionStart`、80%/90% 满窗门禁、盘中 `inv>=2` 合批纠偏、精准 `PreToolUse(manage_task)` 轮询硬熔断 |
+| **L4 · 钩子单测** | [`scripts/test_hook.mjs`](scripts/test_hook.mjs) | **18/18 回归套件** | 覆盖满窗门禁、`<60%` 复位、盘中分桶去重、`PreToolUse` 放行/硬拦及同文本新回合重置 |
 | **L4 · 红队** | [`scripts/verify_colab_rules.py`](scripts/verify_colab_rules.py) | **7 项 0-CCU 红队套件** | 验证 SSH 守卫、`L4,A100`、前后置 T4-BF16 拦截、`.env` 阻断与文档一致 |
-| **L4 · 脚手架** | [`scripts/init_project_harness.py`](scripts/init_project_harness.py) | 1 秒项目初始化 | 自动探测 Node/Python/Rust/Go 校验命令并一键生成项目级护栏 |
+| **L4 · 脚手架** | [`scripts/init_project_harness.py`](scripts/init_project_harness.py) | 1 秒项目初始化 | 自动探测 Node/Python/Rust/Go 校验命令、生成项目护栏并支持安全 `--git` 初始化 |
 | **L5 · 模板库** | [`templates/project/`](templates/project) | 3 份项目启动模板 | 开箱即用的 `AGENTS.md`、`PROJECT_MAP.md`（`<=100` 行）与紧凑回执脚本 `verify_receipt.py` |
-| **L5 · 记忆** | [`rules/lessons.md`](rules/lessons.md) | 硬上限 15 条 | 自进化复利错题本 + 可机检规则升维机制 |
-| **L5 · 接力** | [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) | 跨平台 Python 3 | 默认走 `"flash"` 极速省额的自动跨会话接力脚本 |
-| **视觉图谱** | [`assets/`](assets) | **7 张暗黑高清图谱** | 雷达对比图、Token 经济图、五层架构图、编译流程图、Colab 双轨图、AI 主驾闭环图、闭环体检图 |
+| **L5 · 记忆** | [`rules/lessons.md`](rules/lessons.md) | 10/15 硬上限 | 自进化复利错题本 + 可机检规则升维机制 |
+| **L5 · 接力** | [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) | 跨平台 Python 3 | 80% 满窗自动跨会话接力脚本（默认继承当前模型，零静默降级） |
+| **视觉图谱** | [`assets/`](assets) | **8 张暗黑高清图谱** | **v2.3 量化提升图谱**、雷达对比图、Token 经济图、五层架构图、编译流程图、Colab 双轨图、主驾闭环图、闭环体检 v2.3 图 |
 
 ---
 
