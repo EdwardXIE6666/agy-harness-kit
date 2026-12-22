@@ -44,14 +44,33 @@
 
 ![Upgrade 01 Spec Compiler](assets/upgrade_01_spec_compiler.png)
 
-> **How Prompt Compilation Works (Simple Example):**
-> - **Your 1-line input**: `"Make the login API faster and more reliable"`
-> - **Bare AI**: Gives generic advice (*"add caching, handle errors, optimize SQL"*)—zero measurable targets.
-> - **After `prompt-architect` compiles it**:
->   1. **For you (10s brief)**: Flags missing targets and proposes `Option 1 (Redis token cache · 2 files)` vs `Option 2 (Stateless JWT + rate limit · 5 files)`—just reply `"1, go"`.
->   2. **For the agent (disk `.md` spec)**: Translates *"faster & reliable"* into testable constraints (`P95 < 80ms`, idempotency key, explicit `401/429` error contracts, exact unit & load tests to pass).
+#### Concrete Example: 1-Line Input → Actual Compiled Outputs
 
-- **Testable Constraints Over Adjectives**: Converts fuzzy wishes into measurable parameters (`~6 → 48+` concrete specs per task: latency budgets, API contracts, failure states, acceptance tests).
+- **Your 1-line prompt**: `"Make the login API faster and more reliable"`
+- **Bare AI**: Replies with generic tips (*"add caching, handle errors, optimize SQL"*)—no measurable targets, nothing testable.
+- **After `prompt-architect` compiles it, you get two actual artifacts:**
+
+**1. In Chat (10-Second Human Brief):**
+```text
+Premise check: "faster & reliable" has no target latency or failure contract.
+- Option 1 (Recommended): Redis session cache + idempotent retry (2 files, ~60 lines)
+- Option 2: Stateless JWT + token-bucket rate limiter (5 files, migration needed)
+Full spec saved to: specs/login_api_spec.md — reply "1" or "2" to execute.
+```
+
+**2. On Disk (`specs/login_api_spec.md` — passed verbatim to the coding agent):**
+```markdown
+# Spec: Login API Hardening
+- Scope: `src/auth/login.ts`, `src/auth/session_cache.ts` (forbidden: DB schema)
+- Contract: POST /api/login -> 200 {token, expires_in} | 401 INVALID_CRED | 429 RATE_LIMITED
+- SLO: P95 < 80ms @ 200 QPS; Redis timeout <= 150ms with fail-closed 503
+- Idempotency: Require `X-Request-Id` deduplication window (60s)
+- Proof Gate: `npm test -- auth.login.spec.ts` (0 fails) + `k6 run load/login.js` (P95 < 80ms)
+```
+
+*Why this works:* You make a decision in 10 seconds without reading a wall of text, while the coding agent executes against exact files, error codes, latency budgets, and test commands instead of guessing.
+
+- **Testable Constraints Over Adjectives**: Converts fuzzy wishes into measurable parameters (`~6 → 48+` concrete specs per task).
 - **5 Built-In Domain Checklists** ([`schemas.md`](skills/prompt-architect/schemas.md)): Covers **Software/Agents**, **Video/Motion**, **Visual/3D/CAD**, **Hardware/PCB**, and **Strategy/Decks**.
 - **Two Clean Surfaces + Bounded Exploration**: Gives **you** a 10-second `Option 1 / 2 / Go` decision brief (no chat walls), writes full specs to `.md` for downstream agents, and caps initial repo exploration at `<=15` reads so agents don't get lost in `node_modules/` or `dist/`.
 

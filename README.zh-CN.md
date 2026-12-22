@@ -44,14 +44,33 @@
 
 ![提升点 1 规格编译器](assets/zh/upgrade_01_spec_compiler.png)
 
-> **举个最简单的例子（Prompt 加工前后对比）：**
-> - **你随口说一句**：`「把登录接口改得更稳、更快一点」`
-> - **裸跑 AI 直接猜**：吐出一堆正确但没法验收的废话（“加个缓存、做好异常捕获、优化一下 SQL”）。
-> - **经过 `prompt-architect` 加工后**：
->   1. **给人看（10 秒简报）**：指出缺少验收基准，直接给出 `方案 1（Redis 令牌缓存 · 改 2 个文件）` vs `方案 2（无状态 JWT + 限流 · 改 5 个文件）`，你只需回一句「选 1，开干」。
->   2. **给 Agent（自动落盘 `.md` 规格书）**：把「稳、快」编译为可机检的硬指标——如 `P95 < 80ms`、`幂等防重放`、`401/429 明确错误码契约`、`200 QPS 压测与单测命令`。
+#### 真实完整例子：1 句话输入 → 编译后的实际产物
 
-- **用可测约束替代形容词**：把口水话翻译为客观验收参数（单任务从 `~6` 个模糊猜测提升至 `48+` 个具体约束：延迟预算、接口契约、错误边界、自动化用例）。
+- **你随口说一句**：`「把登录接口改得更稳、更快一点」`
+- **裸跑 AI 直接猜**：吐出一堆泛泛建议（“加个缓存、做好异常捕获、优化一下 SQL”）——没有指标、没法验收。
+- **经过 `prompt-architect` 加工后，直接吐出两份具体产物：**
+
+**1. 聊天框里给你看（10 秒决策简报）：**
+```text
+前置纠偏：「更稳、更快」缺少延迟目标与错误码契约。
+- 方案 1（推荐）：Redis 会话缓存 + 请求幂等防重放（仅改 2 个文件，约 60 行）
+- 方案 2：无状态 JWT + 令牌桶限流（改 5 个文件，需表结构迁移）
+完整规格已写入：specs/login_api_spec.md —— 回复「1」或「2」直接开干。
+```
+
+**2. 自动落盘的 `.md` 规格书（`specs/login_api_spec.md`，原样交给编码 Agent 执行）：**
+```markdown
+# Spec: Login API Hardening
+- Scope: `src/auth/login.ts`, `src/auth/session_cache.ts` (forbidden: DB schema)
+- Contract: POST /api/login -> 200 {token, expires_in} | 401 INVALID_CRED | 429 RATE_LIMITED
+- SLO: P95 < 80ms @ 200 QPS; Redis timeout <= 150ms with fail-closed 503
+- Idempotency: Require `X-Request-Id` deduplication window (60s)
+- Proof Gate: `npm test -- auth.login.spec.ts` (0 fails) + `k6 run load/login.js` (P95 < 80ms)
+```
+
+*为什么有效*：你只需花 10 秒选方案，不用在聊天框里翻几百行长文；而下游写代码的 Agent 拿到的是精确到文件范围、错误码、延迟上限和验收命令的硬规格，不再靠猜。
+
+- **用可测约束替代形容词**：把口水话翻译为客观验收参数（单任务从 `~6` 个模糊猜测提升至 `48+` 个具体约束）。
 - **内置 5 大领域检查清单**（[`schemas.md`](skills/prompt-architect/schemas.md)）：覆盖 **软件/Agent**、**视频/动效**、**视觉/3D/CAD**、**硬件/PCB** 与 **商业战略/PPT**。
 - **双面交付 + 探查上限**：给人看 10 秒 `方案 1 / 方案 2 / 开干` 决策简报（告别聊天刷屏）；把完整规格落盘为 `.md` 交给执行代理；同时限制前期探查不超过 `15` 次读取，避免钻进 `node_modules/` 或 `dist/` 浪费额度。
 
