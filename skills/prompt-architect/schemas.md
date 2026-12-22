@@ -1,45 +1,63 @@
-# Domain Multi-Dimensional Master Spec Schemas
+# Conditional Proof-First Master Spec Schemas (v2.1)
 
-Select the matching schema in Step 2 of [SKILL.md](SKILL.md). Every populated spec must satisfy all dimensions listed for its domain.
+Select depth (`L1 Focused` vs `L2 Full`) and the matching domain matrix in Step 1-2 of [SKILL.md](SKILL.md).
 
-## 1. Video / Motion / Commercial (`16:9` or `9:16`)
+## 0. Universal Core (Mandatory & First for ALL Domains)
 
-1. **Delivery & Render Container**: resolution (`1920x1080` / `1080x1920`), exact `fps` (`60` for UI/code motion, `24` for cinema), color space (`Rec.709` / `AgX` / `sRGB`), duration (`00.000s`), codec/loudness (`H.264`, `-14 LUFS`, `-1 dBTP` ceiling).
-2. **Millisecond & Frame Shot Table**: every shot numbered `S01..SN` with exact `Start-End (ms & Frames @ fps)`, `Beat Purpose`, `Visual Composition (BG/Mid/FG Z-layers)`, `Exact Action & Subject State`, `Camera/Cursor Trajectory`, `Audio/SFX Cue (ms)`. Never collapse multi-beat sequences into coarse buckets.
-3. **Motion Physics & Timing Math**: explicit easing (`spring(mass, stiffness, damping)` or `cubic-bezier(x1,y1,x2,y2)`), stagger intervals (`ms`), hold durations (`ms`), cursor acceleration/click overshoot scale (`1.0 -> 0.94 -> 1.0`).
-4. **Optics, Color Palette & Typography**: `perspective(px)` / `rotateX/Y(deg)` / focal length (`mm`), background/surface/accent Hex palette, WCAG contrast (`>= 7:1` for headlines), font families, weights, `px` sizes, tracking, and platform safe-zone margins (`%`).
-5. **4-Layer Audio Architecture**: Layer 1 Music (`BPM`, cut/beat-sync timestamps, ducking `dB`), Layer 2 SFX (`Click/Pop/Whoosh/Sub-drop` exact `ms`), Layer 3 Voiceover/TTS (word budget matching `ms` slots, zero filler words), Layer 4 Subtitles (max chars/line, dwell frames).
-6. **Inter-Shot Continuity & Negative Locks**: explicit continuity bridges (action/eyeline/color carry-over) + banned defects (`NEVER` pixel-diffusion UI text, zero static holds `> 4000ms`, zero linear easing on UI cards).
-7. **Dual-Pass Verification Gate**: 3-stage human-gated render (3 orthogonal Styleframes ~5% compute for human director sign-off -> low-res Animatic for pacing -> 1x HD export; revisions strictly per-Shot ID slice re-render + lossless `ffmpeg` concat) + dual-pass audio+video QA.
+Always populate these 3 blocks at the top of every spec before domain expansion:
+1. **Proof-First Acceptance & Negative Cases**: exact verification command or falsifiable predicate that fails BEFORE the change and passes AFTER, plus `>= 1` negative/boundary test case.
+2. **Scope & Negative Locks (`NEVER`)**: owned files/targets + explicit forbidden zones (untouched modules, no unrequested dependencies, no relaxed/mocked-out assertions, banned domain artifacts).
+3. **Fact vs. Assumption Ledger**: tag critical metrics/constraints as `[VERIFIED]` (from user prompt, codebase, or primary logs) vs `[ASSUMED]` (proposed SOTA default requiring user sign-off if high-impact). Never present `[ASSUMED]` defaults as hard facts.
 
-## 2. Software / Web / Agent Engineering
+---
 
-1. **System Boundary & Reframe**: architecture pattern, ownership boundaries, explicit non-goals (`NEVER`).
-2. **Contracts & Data Schemas**: exact API endpoints, request/response JSON shapes, TypeScript/DB schemas, idempotency keys, and backward-compatibility constraints.
-3. **State Machine & Edge Cases**: valid states, transitions, concurrency/race guards, failure modes, retry/backoff caps, and rollback strategy.
-4. **Quantitative SLOs & Budgets**: p95 latency (`ms`), bundle/memory ceiling (`KB`/`MB`), token/API cost cap, accessibility/responsive breakpoints (`390px` mobile + desktop), and compute route (Local vs Colab GPU tier chain, `--timeout`, secret-safe `--upload/--download`, and `COLAB_RECEIPT_JSON` zero-leak gate for ML/GPU jobs).
-5. **Security & Permissions**: auth/authz checks, secret isolation, input validation, least-privilege tool scopes.
-6. **Executable Proof Harness**: exact test/lint/build/typecheck commands, negative test cases, and stop-loss condition (`2-fail STALL`).
+## 1. Software / Web / Agent Engineering
 
-## 3. Visual / Image / 3D / CAD
+- **`[Core]` Contracts & Data Schemas**: exact endpoints, CLI flags, request/response shapes, types, idempotency keys, and backward-compatibility boundaries.
+- **`[Core]` Failure Modes & Rollback**: error codes, fail-closed defaults, retry/backoff caps, and clean rollback path.
+- **`[Conditional · if stateful/async]` State Machine & Concurrency**: valid states, transitions, lock/race guards, timeout/cancellation semantics.
+- **`[Conditional · if latency/scale/UI/GPU-bound]` Quantitative SLOs & Compute Route**: p95 latency (`ms`), memory/bundle ceiling, responsive breakpoints (`390px` + desktop), or Local vs Colab GPU offload (`--timeout`, secret-safe sync, `COLAB_RECEIPT_JSON`).
+- **`[Conditional · if trust boundary]` Security & Permissions**: auth/authz enforcement, secret redaction, input validation, least-privilege tool scopes.
 
-1. **Camera & Composition**: aspect ratio, focal length (`24mm`/`50mm`/`85mm`), aperture/DoF, camera elevation/tilt (`deg`), rule-of-thirds/layer placement, margin breathing room (`%`).
-2. **Lighting & Color Temperature**: key/fill/rim light angles, Kelvin color temp (`3200K`/`5600K`), specular/bloom rules, shadow softness.
-3. **Material, PBR & Micro-Imperfections**: roughness/metallic ranges, lived-in surface cues (micro-scratches, skin pores, film grain, dust), banned plastic/symmetry artifacts.
-4. **Asset & Layer Separation**: exact multi-pass/layer outputs (`RGBA` PNG, `Z-depth`, `Normal`, `T-pose` / 4-view turnaround, `STEP`/`GLB` tolerance `mm`), and compute route (Local vs Colab GPU offload for Cycles/ComfyUI/4K upscale with 0-leak receipt).
-5. **Visual QA Gate**: blind still-frame audit (`2-3` frames max per loop), alpha-bleed check, contrast ratio `>= 4.5:1`.
+## 2. Debugging / Incident RCA
 
-## 4. Hardware / PCB / Robotics
+- **`[Core]` Minimal Repro & Failure Signal**: exact 1-command reproduction script/input, observed error/trace, and expected invariant.
+- **`[Core]` Symptom vs. Root Cause Boundary**: explicitly separate observable symptoms from candidate root causes (`NEVER` patch symptoms with silent `try/except` or retry hacks).
+- **`[Core]` Hypothesis Elimination Table**: ranked hypotheses (`H1..Hn`), discriminating diagnostic probe for each, and decisive pass/fail evidence.
+- **`[Core]` Blast-Radius & Regression Lock**: smallest surgical fix surface + permanent regression test proving the original bug cannot recur.
 
-1. **Electrical & Power Budgets**: rails (`3.3V`/`5V`/servo rail), peak current (`A`), trace width (`mm`/`mil`), via current rating, thermal margin (`C`).
-2. **Stackup, Return Path & EMC/ESD**: layer count, reference GND planes, single-point `0R` ground split, `50R`/`90R`/`100R` differential impedance, TVS/ESD diodes, inductor keep-out copper rules.
-3. **Mechanical & Pinout Constraints**: board outline (`mm`), mounting holes, keep-out zones, connector orientation, pin mapping table, decoupled actuator power + common GND.
-4. **Machine Verification Gate**: `kicad-cli pcb drc` zero errors, 3D render visual check, simulator pre-flash sanity loop.
+## 3. Data / ML / Benchmark Evaluation
 
-## 5. Strategy / Research / Presentations / Docs
+- **`[Core]` Baseline vs. Target & Seed Lock**: exact baseline metric, primary target metric, random seeds, sample size (`n`), and deterministic replay command.
+- **`[Core]` Anti-Leakage & Split Hygiene**: strict train/val/held-out isolation, contamination check (e.g., n-gram overlap / cross-day split), and explicit exclusion of dry-run/synthetic records from prod metrics.
+- **`[Core]` Negative Controls & Confounders**: fair control comparison, false-positive rate (`NegFP`), and failure-mode attribution breakdown.
+- **`[Conditional · if GPU-bound]` Compute & Zero-Leak GPU Route**: GPU tier priority (`L4 -> A100`, block slow `T4` BF16), `--timeout`, secret-safe transfer, and guaranteed `colab stop` (`orphan_sessions=0`).
 
-1. **Audience & Core Thesis**: target reader, decision to unlock, falsifiable core claim.
-2. **Quantitative Constraints & KPIs**: budget, timeline, target metrics, baseline vs. target delta.
-3. **SOTA Benchmark Matrix**: >= 2 proven industry references with concrete metrics/patterns adapted.
-4. **Section / Slide Beat Sheet**: numbered sequence with core takeaway, visual/chart type, word budget (`<= N` chars/slide), and source citations.
-5. **Visual & Fact QA Gate**: rendered-page layout check (zero overflow/overlap/truncation) + citation verification against primary outputs.
+## 4. Video / Motion / Commercial (`16:9` or `9:16`)
+
+- **`[Core]` Delivery Container & Negative Locks**: resolution (`1920x1080` / `1080x1920`), exact `fps` (`60` UI / `24` cinema), color space (`Rec.709` / `sRGB`), duration (`00.000s`), loudness (`-14 LUFS`, `-1 dBTP`); `NEVER` pixel-diffusion UI text, static holds `> 4000ms`, or linear UI easing.
+- **`[Core]` Millisecond & Frame Shot Table**: numbered `S01..SN` with `Start-End (ms & Frames)`, `Beat Purpose`, `BG/Mid/FG Layers`, `Action`, `Camera/Cursor Trajectory`, `Audio Cue (ms)`.
+- **`[Core]` Motion Physics, Optics & Typography**: `spring(mass, stiffness, damping)` / `cubic-bezier`, Hex palette, WCAG contrast (`>= 7:1` headlines), font weights/sizes, platform safe zones (`%`).
+- **`[Core]` 4-Layer Audio & Continuity**: Music (`BPM`, ducking `dB`), SFX (`ms`), Voiceover (word budget matching slots), Subtitles, plus shot-to-shot continuity bridges.
+- **`[Core]` 3-Stage Render Gate**: 3 orthogonal Styleframes (~5% compute human sign-off) -> low-res Animatic -> 1x HD export (revise strictly by Shot-ID slice + lossless `ffmpeg` concat).
+
+## 5. Visual / Image / 3D / CAD
+
+- **`[Core]` Camera, Composition & Negative Locks**: aspect ratio, focal length (`24mm`/`50mm`/`85mm`), aperture/DoF, camera tilt (`deg`), safe margins (`%`); `NEVER` plastic/over-symmetric CGI artifacts or unreadable micro-text.
+- **`[Core]` Lighting, Palette & Materials**: key/fill/rim angles, Kelvin temp (`3200K`/`5600K`), PBR roughness/metallic ranges, lived-in surface cues.
+- **`[Conditional · if 3D/CAD/multi-pass]` Asset Separation & GPU Route**: exact outputs (`RGBA` PNG, `Z-depth`, `STEP`/`GLB` tolerance `mm`) + Local vs Colab GPU offload receipt.
+- **`[Core]` Blind Visual QA Gate**: still-frame check (`<= 3` frames/loop), alpha-bleed check, contrast `>= 4.5:1`.
+
+## 6. Hardware / PCB / Robotics
+
+- **`[Core]` Electrical, Power & Negative Locks**: rails (`3.3V`/`5V`/actuator rail), peak current (`A`), trace width (`mm`/`mil`), thermal margin (`C`); `NEVER` share raw servo/motor noise with MCU power rail without isolation + common GND.
+- **`[Core]` Stackup, Return Path & EMC/ESD**: layer count, reference GND planes, single-point `0R` split, `50R`/`90R`/`100R` differential impedance, TVS/ESD diodes, inductor keep-outs.
+- **`[Core]` Mechanical & Pinout Constraints**: outline (`mm`), mounting holes, keep-outs, connector orientation, verified pin mapping table.
+- **`[Core]` Machine DRC & Pre-Flash Gate**: `kicad-cli pcb drc` zero errors, 3D render check, simulator sanity pass before flashing.
+
+## 7. Strategy / Research / Presentations / Docs
+
+- **`[Core]` Audience, Falsifiable Thesis & Negative Locks**: target reader, decision to unlock, falsifiable claim; `NEVER` include uncited stats, vanity self-scores, or unexplained insider jargon.
+- **`[Core]` Objective Constraints & KPIs**: budget, timeline, externally verifiable baseline vs. target delta.
+- **`[Core]` SOTA Reference Matrix**: `>= 2` proven external benchmarks or patterns with concrete tradeoffs.
+- **`[Conditional · if deck/doc]` Section / Slide Beat Sheet**: numbered flow, 1 core takeaway per section, visual metaphor type, word budget, and rendered visual layout QA (zero clipping/overlap).

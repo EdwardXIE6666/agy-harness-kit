@@ -51,42 +51,34 @@
 把登录接口改得更稳、更快一点
 ```
 
-**经过 `prompt-architect` 加工后自动生成的 `.md` 规格书（按 [`schemas.md`](skills/prompt-architect/schemas.md) 软件工程 6 维骨架完整展开）：**
+**经过 `prompt-architect` v2.1 加工后自动生成的 `.md` 规格书（验真优先、区分 `[VERIFIED]` 与 `[ASSUMED]`、按 [`schemas.md`](skills/prompt-architect/schemas.md) 条件展开）：**
 ```markdown
-# Compiled Prompt / Master Spec: Login API Hardening
+# Compiled Prompt / Master Spec: Login API Hardening [L2 Full · Software]
 
-## 0. Vocabulary Elevation (模糊形容词 -> 精确工程原语)
-- "更快" -> P95 Latency Budget (< 80ms), Redis Read-Through Cache, Connection Pooling
-- "更稳" -> Idempotency Key, Fail-Closed Circuit Breaker, Token-Bucket Rate Limiting
+## 0. Proof-First Acceptance & Negative Locks (验真与禁区置顶)
+- 改前必挂、改后必过：`npm test -- tests/auth.login.spec.ts`（覆盖 200/401/429/503/重放）
+- 压测门禁：`k6 run load/login.js` -> `p(95) < 80ms` [ASSUMED · 待确认目标]，`0%` 非预期 5xx
+- NEVER：禁止改数据库迁移表结构、禁止打印明文密码/Token、禁止擅自加依赖、禁止删减已有断言
 
-## 1. System Boundary & Non-Goals
-- Owned files: `src/auth/login.ts`, `src/auth/session_cache.ts`, `tests/auth.login.spec.ts`
-- NEVER: modify DB migration schema, log raw passwords/tokens, or break `/api/login` response keys
+## 1. Vocabulary Elevation (模糊形容词 -> 精确工程原语)
+- "更快" -> P95 延迟预算 (< 80ms [ASSUMED]), Redis 读穿缓存, 连接池复用
+- "更稳" -> 幂等键 (`X-Request-Id`), 失败关闭熔断 (Fail-Closed), 令牌桶限流
 
-## 2. Contracts & Data Schemas
-- `POST /api/login` Request: `{ email: string, password: string }` + Header `X-Request-Id: uuid`
-- Responses: `200 { token, expires_in: 3600 }` | `401 INVALID_CRED` | `429 RATE_LIMITED` | `503 CACHE_UNAVAILABLE`
+## 2. Core Contracts & Failure Modes
+- 允许修改文件 [VERIFIED]：`src/auth/login.ts`, `src/auth/session_cache.ts`, `tests/auth.login.spec.ts`
+- `POST /api/login`：`200 { token, expires_in: 3600 }` | `401 INVALID_CRED` | `429 RATE_LIMITED` | `503 CACHE_UNAVAILABLE`
+- 60s 内重复 `X-Request-Id` [ASSUMED] -> 返回缓存结果；Redis 超时 > 150ms -> 熔断返回 `503`
 
-## 3. State Machine & Edge Cases
-- Duplicate `X-Request-Id` within 60s -> return cached response (idempotent)
-- Redis timeout > 150ms -> fail-closed with `503` (never silently bypass rate limit)
-- Brute-force > 10 fails / IP / min -> return `429` with exponential backoff
-
-## 4. Quantitative SLOs & Budgets
-- Latency: `P95 < 80ms`, `P99 < 150ms` @ `200 QPS`; cache hit target `>= 90%`; memory `< 64 MB`
-
-## 5. Security & Permissions
-- Constant-time hash comparison (`timingSafeEqual`); redact `Authorization` and `password` in all logs
-
-## 6. Executable Proof Harness
-- Unit & negative tests: `npm test -- tests/auth.login.spec.ts` (covers 200/401/429/503/replay)
-- Load test: `k6 run load/login.js` (`http_req_duration{p(95)} < 80ms`, `0%` unexpected 5xx)
+## 3. Conditional Modules (按需触发，拒绝凑字数)
+- [已触发 · 鉴权安全] 常量时间哈希校验 (`timingSafeEqual`)；日志脱敏 `Authorization` 与 `password`
+- [已跳过 · N/A] 响应式 UI / 云端 GPU 路由（与本任务无关，直接省略，避免过度设计）
 ```
 
-**拆解：上面的 `.md` 是怎么加工出来的？（3 步机械流程）**
-1. **第 1 步 · 术语升维（消灭空洞形容词）**：把「更快、更稳」强行翻译为可测工程原语（`P95 < 80ms`、`Idempotency Key`、`Fail-Closed Circuit Breaker`），不留任何模棱两可的修饰词。
-2. **第 2 步 · 套用领域骨架补全盲区（[`schemas.md`](skills/prompt-architect/schemas.md)）**：根据任务类型命中内置的 5 套领域矩阵之一（**软件工程**、**视频/动效**、**视觉/3D/CAD**、**硬件/PCB**、**商业文档/PPT**），把修改边界、接口契约、异常状态机、性能 SLO、安全红线和验收命令全部填实。
-3. **第 3 步 · 自检门禁 + 探查限流**：前期读取代码封顶 `15` 次（严禁钻进 `node_modules/` 或 `dist/`），并自检「资深工程师拿到这份 `.md` 是否还需要靠猜」，零盲区后才交由下游执行。
+**拆解：v2.1 提示词编译器背后的 4 个反踩坑设计**
+1. **验真与禁区置顶（Proof-First）**：先锁死「改前必挂、改后必过」的测试命令和 `NEVER` 禁区，再展开实现细节，大幅减少返工与误改。
+2. **隔离事实与脑补（`[VERIFIED]` vs `[ASSUMED]`）**：防止**伪精确**——像 `P95 < 80ms` 这类 AI 补全的参考阈值必须标明 `[ASSUMED]` 交由人确认，避免下游 Agent 把猜测当圣旨。
+3. **条件化分级展开（`L1 轻量` vs `L2 完整`）**：内置 **7 套领域骨架**（**软件工程**、**排障/RCA**、**数据/ML 评测**、**视频/动效**、**视觉/3D/CAD**、**硬件/PCB**、**商业文档/PPT**），只激活与任务相关的模块，小需求绝不凑表过度设计。
+4. **前期探查限流（`<=15` 次读取封顶）**：规划阶段严禁钻进 `node_modules/` 或 `dist/` 浪费上下文。
 
 ---
 
@@ -185,7 +177,7 @@ python scripts/init_project_harness.py --git /path/to/your-project
 | 模块 | 文件 | 职责 |
 | :--- | :--- | :--- |
 | **核心控制** | [`rules/AGENTS.md`](rules/AGENTS.md) | `<4.5 KB` 核心控制面、决策闸门与机器验真规范 |
-| **01 · 编译** | [`skills/prompt-architect/SKILL.md`](skills/prompt-architect/SKILL.md) + [`schemas.md`](skills/prompt-architect/schemas.md) | 规格编译器 + 5 大领域检查清单 |
+| **01 · 编译** | [`skills/prompt-architect/SKILL.md`](skills/prompt-architect/SKILL.md) + [`schemas.md`](skills/prompt-architect/schemas.md) | 条件化验真优先规格编译器（v2.1）+ 7 大领域骨架 |
 | **02 · 路由** | [`rules/coding-executor.md`](rules/coding-executor.md) + [`scripts/telemetry_audit.py`](scripts/telemetry_audit.py) | 直出与切片路由规则 + 生产遥测审计器 |
 | **03 · 显卡** | [`skills/colab-offload/SKILL.md`](skills/colab-offload/SKILL.md) + [`colab_offload.py`](scripts/colab_offload.py) | AST 自动分流、`L4/A100` 卸载、密钥拦截与零泄漏执行器 |
 | **03 · 显卡** | [`colab_xfer.py`](scripts/colab_xfer.py)、[`colab_attach.py`](scripts/colab_attach.py)、[`colab_ssh_guard.py`](scripts/colab_ssh_guard.py)、[`colab_monitor.py`](scripts/colab_monitor.py) | Keep-Alive 分片传输、网页运行时接管、SSH 守卫与显存监控 |

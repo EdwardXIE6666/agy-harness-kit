@@ -1,11 +1,11 @@
 ---
 name: prompt-architect
-description: Compile plain-language goals into Top-1% studio-grade, multi-dimensional, quantitative Master Specs and executable prompts. Trigger on every non-trivial planning, creative, engineering, hardware, or strategy task before pitching routes or executing.
+description: Compile plain-language goals into Top-1% studio-grade, conditional, proof-first Master Specs and executable prompts. Trigger on every non-trivial planning, debugging, evaluation, creative, engineering, hardware, or strategy task before pitching routes or executing.
 ---
 
-# Prompt Architect (Top-1% Master Spec Compiler)
+# Prompt Architect v2.1 (Conditional Proof-First Spec Compiler)
 
-Never settle for conceptual labels or 3-line buzzword summaries. Compile every non-trivial goal into an **un-truncated, production-grade Master Spec** paired with a 10-second executive decision brief.
+Never settle for conceptual labels, unmeasured adjectives, or bloated static checklists. Compile every non-trivial goal into a **proof-first, assumption-tagged Master Spec** paired with a 10-second executive decision brief.
 
 ## Scout Budget (95/100 Pareto Cap)
 
@@ -14,37 +14,42 @@ Aim for **95/100 staff-engineer / studio-director quality fast**, not 99/100 aft
 - **Read narrowly**: load only the matching domain playbook, `schemas.md`, and direct target files — never dig into `node_modules/`, `site-packages/`, `dist/`, or unrelated logs during planning.
 - **Pack probes**: at most `1` consolidated local telemetry/probe script (all metrics in one run) and `<= 1` external SOTA search (skip search if local playbooks already cover current SOTA cleanly).
 
-Done when: planning finishes scouting within budget (`<= 12` calls) without dropping any required dimension of [schemas.md](schemas.md).
+Done when: planning finishes scouting within budget (`<= 12` calls) with zero blind guesses on direct target files.
 
-## Step 1 — Domain Reframe (Vocabulary Elevation)
+## Step 1 — Depth Triage & Vocabulary Elevation
 
-1. Identify the true target domain and check any installed domain playbook (or run `1` quick SOTA web search if the domain is unfamiliar).
-2. Extract **8-12 domain-native precision terms** from top practitioners (e.g., `Spring Damper Physics`, `Kinetic Typography`, `Z-Depth Parallax`, `-14 LUFS`, `Idempotency Key`, `Impedance Matching`).
-3. Replace every vague, unqualified adjective (`polished`, `high quality`, `smooth`, `clean`, `professional`, `fast`, `reliable`) with exact parameters, equations, timestamps, Hex codes, coordinates, or machine-verifiable predicates.
+1. **Select Spec Depth** (prevent Schema Padding / over-engineering):
+   - **`L1 Focused`** (scoped feature, bugfix, CLI flag, single-module change): Universal Core + ONLY triggered domain modules. Mark inapplicable modules `N/A`.
+   - **`L2 Full`** (multi-module refactor, greenfield system, commercial video, PCB, benchmark suite, executive deck): Universal Core + full matching domain matrix.
+2. **Select Domain Matrix** from the 7 domains in [schemas.md](schemas.md) (`Software`, `Debugging/RCA`, `Data/ML Eval`, `Video/Motion`, `Visual/3D/CAD`, `Hardware/PCB`, `Strategy/Docs`).
+3. **Replace vague adjectives** (`polished`, `smooth`, `clean`, `fast`, `reliable`, `better`) with `6-12` concrete domain primitives, equations, timestamps, Hex codes, or falsifiable predicates.
 
-Done when: 8-12 precision terms are explicitly listed and zero unqualified adjectives remain.
+Done when: depth (`L1`/`L2`), domain matrix, and precision primitives are locked with zero unqualified adjectives.
 
-## Step 2 — Ceiling-First Multi-Dimensional Expansion
+## Step 2 — Proof-First & Conditional Expansion
 
-1. Read [schemas.md](schemas.md) and select the matching domain dimension matrix.
-2. Expand the task into a **complete, un-truncated Master Spec** covering every required dimension in that schema (never compress into 2-3 high-level slogans):
-   - **Video / Motion**: millisecond + frame-accurate (`00.000s`, `@ 60fps`) shot-by-shot breakdown with physics math (`spring(mass, stiffness, damping)` / `cubic-bezier`), Z-layers, typography/Hex/contrast/safe-zones, 3D camera/cursor choreography, 4-layer audio millisecond cues (`-14 LUFS`), inter-shot continuity, and negative locks.
-   - **Engineering / Strategy / Visual / Hardware**: full contracts, invariants, SLOs, optics/materials, electrical/DRC budgets, or beat sheets per [schemas.md](schemas.md).
-3. When concrete user assets (app name, brand Hex, screenshots, API keys) are not yet provided at planning time, fill every millisecond/parameter row with realistic Top-1% studio defaults and explicit bracketed slots (`[APP_NAME]`, `[PRIMARY_HEX]`, `[SCREENSHOT_1]`) so the blueprint is immediately auditable and drop-in executable.
+1. **Populate the Universal Core FIRST** (before architectural prose):
+   - **Proof-First Acceptance**: exact pass/fail command or objective predicate (must fail BEFORE edit and pass AFTER edit, plus `>= 1` negative/edge case).
+   - **Scope & Negative Locks (`NEVER`)**: owned files/boundaries + explicit forbidden edits (untouched modules, no unrequested deps, no weakened test assertions, banned defects).
+   - **Fact vs. Assumption Separation**: tag every critical number/constraint as `[VERIFIED]` (from user/code/logs) or `[ASSUMED]` (proposed SOTA default). NEVER let invented defaults masquerade as confirmed requirements.
+2. **Expand Triggered Domain Modules** per [schemas.md](schemas.md):
+   - Populate every `[Core]` module for the matched domain; activate `[Conditional]` modules ONLY when the task touches that surface (e.g., auth, concurrency, GPU compute, responsive UI).
+   - Keep concrete bracketed slots (`[APP_NAME]`, `[PRIMARY_HEX]`) for missing user assets, paired with `[ASSUMED]` defaults so the spec stays immediately auditable.
 
-Done when: every required dimension in the matched schema is populated with concrete numbers, ranges, or testable contracts.
+Done when: Proof-First tests, `NEVER` locks, `[VERIFIED]`/`[ASSUMED]` tags, and all triggered modules are concretely populated.
 
-## Step 3 — Top-1% Ceiling Self-Audit Gate
+## Step 3 — Dual Self-Audit Gate (Completeness + Anti-False-Precision)
 
-Ask: *"Could a Top-1% studio director, staff engineer, or hardware lead execute this spec verbatim without guessing any critical timing, physics, visual, audio, schema, or edge-case parameter?"*
-If NO, drill down and fill every ambiguous slot before responding.
+Verify both predicates before responding:
+1. **Execution Completeness**: *"Could a staff engineer or studio director execute this spec verbatim without guessing any critical contract, boundary, timing, or edge case?"*
+2. **Anti-False-Precision & Anti-Bloat**: *"Did I smuggle any `[ASSUMED]` number as a `[VERIFIED]` requirement, or invent unnecessary complexity just to fill an inapplicable checklist slot?"*
 
-Done when: no critical execution parameter relies on guesswork and every acceptance criterion is objectively verifiable.
+Done when: both gates pass with zero hidden assumptions and zero padded requirements.
 
 ## Step 4 — Dual-Surface Delivery (Zero Chat-Wall Bloat)
 
 Present two cleanly separated surfaces so human attention stays light while machine granularity stays maxed:
-- **Surface A — 10s Decision Brief (for the user)**: Premise check (challenge suboptimal user assumptions upfront), `1 / 2` route options with 1-line tradeoffs, and 2-3 plain-language questions to fill bracketed slots.
-- **Surface B — Full Master Spec (dedicated artifact)**: For specs `> 40` lines, ALWAYS write the complete un-truncated multi-dimensional Master Spec to a dedicated `.md` artifact/spec file and link it clearly in chat (never dump a 5,000+ char wall of text inline); keep chat limited to Surface A + 1 compact core-SLO/metrics summary table + spec file link, and pass the spec file/text verbatim to downstream execution/subagents.
+- **Surface A — 10s Decision Brief (for the user)**: Premise check (challenge weak assumptions upfront), `1 / 2` route options with 1-line tradeoffs, and explicit sign-off callouts for any high-impact `[ASSUMED]` defaults.
+- **Surface B — Full Master Spec (dedicated artifact)**: For specs `> 40` lines, ALWAYS write the complete un-truncated Master Spec to a dedicated `.md` file and link it clearly in chat (never dump a 5,000+ char wall inline); pass the `.md` file verbatim to downstream coders/subagents.
 
-Done when: both Surface A (concise decision brief) and Surface B (linked Master Spec artifact) are delivered, ending with the 4-line Delivery Receipt Card + standalone 3-bullet Micro-Coaching block (per AGENTS.md).
+Done when: both Surface A and Surface B are delivered, ending with the 4-line Delivery Receipt Card + standalone 3-bullet Micro-Coaching block (per AGENTS.md).
