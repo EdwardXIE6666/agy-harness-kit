@@ -38,41 +38,55 @@
 
 ## 提升点 1 · 把模糊需求编译成可量化规格
 
-**常见痛点：** 扔给裸跑 AI 一句口语需求（如「把登录接口改得更稳、更快一点」），它通常只会猜出 ~6 个模糊点，漏掉边界条件，然后输出一大段泛泛而谈的建议。
+**常见痛点：** 扔给裸跑 AI 一句口语需求（「把登录接口改得更稳、更快一点」），它通常只会猜出 ~6 个模糊点，漏掉边界条件与异常状态，写完的代码极易返工。
 
-**解决机制：** [`skills/prompt-architect`](skills/prompt-architect/SKILL.md) 相当于一层 **Prompt 编译器**：把所有无法验收的形容词（「干净、稳、快」）视为编译错误，动手写代码前先自动追问并补全工程指标，再把结果拆成「给人拍板的 10 秒简报」和「给 Agent 执行的规格书」。
+**什么是提示词加工：** [`skills/prompt-architect/SKILL.md`](skills/prompt-architect/SKILL.md) + [`schemas.md`](skills/prompt-architect/schemas.md) 会在写代码前对你的原始提示词做一次**工程化编译**——把所有不可验收的形容词（「更稳、更快、干净」）视为编译错误，按领域骨架扩展成一份可直接交给 Agent 严格执行的 `.md` 规格提示词。
 
 ![提升点 1 规格编译器](assets/zh/upgrade_01_spec_compiler.png)
 
-#### 真实完整例子：1 句话输入 → 编译后的实际产物
+#### 完整加工示例：1 句大白话 → 编译后的完整 `.md` 提示词
 
-- **你随口说一句**：`「把登录接口改得更稳、更快一点」`
-- **裸跑 AI 直接猜**：吐出一堆泛泛建议（“加个缓存、做好异常捕获、优化一下 SQL”）——没有指标、没法验收。
-- **经过 `prompt-architect` 加工后，直接吐出两份具体产物：**
-
-**1. 聊天框里给你看（10 秒决策简报）：**
+**原始输入（1 句话）：**
 ```text
-前置纠偏：「更稳、更快」缺少延迟目标与错误码契约。
-- 方案 1（推荐）：Redis 会话缓存 + 请求幂等防重放（仅改 2 个文件，约 60 行）
-- 方案 2：无状态 JWT + 令牌桶限流（改 5 个文件，需表结构迁移）
-完整规格已写入：specs/login_api_spec.md —— 回复「1」或「2」直接开干。
+把登录接口改得更稳、更快一点
 ```
 
-**2. 自动落盘的 `.md` 规格书（`specs/login_api_spec.md`，原样交给编码 Agent 执行）：**
+**经过 `prompt-architect` 加工后自动生成的 `.md` 规格书（按 [`schemas.md`](skills/prompt-architect/schemas.md) 软件工程 6 维骨架完整展开）：**
 ```markdown
-# Spec: Login API Hardening
-- Scope: `src/auth/login.ts`, `src/auth/session_cache.ts` (forbidden: DB schema)
-- Contract: POST /api/login -> 200 {token, expires_in} | 401 INVALID_CRED | 429 RATE_LIMITED
-- SLO: P95 < 80ms @ 200 QPS; Redis timeout <= 150ms with fail-closed 503
-- Idempotency: Require `X-Request-Id` deduplication window (60s)
-- Proof Gate: `npm test -- auth.login.spec.ts` (0 fails) + `k6 run load/login.js` (P95 < 80ms)
+# Compiled Prompt / Master Spec: Login API Hardening
+
+## 0. Vocabulary Elevation (模糊形容词 -> 精确工程原语)
+- "更快" -> P95 Latency Budget (< 80ms), Redis Read-Through Cache, Connection Pooling
+- "更稳" -> Idempotency Key, Fail-Closed Circuit Breaker, Token-Bucket Rate Limiting
+
+## 1. System Boundary & Non-Goals
+- Owned files: `src/auth/login.ts`, `src/auth/session_cache.ts`, `tests/auth.login.spec.ts`
+- NEVER: modify DB migration schema, log raw passwords/tokens, or break `/api/login` response keys
+
+## 2. Contracts & Data Schemas
+- `POST /api/login` Request: `{ email: string, password: string }` + Header `X-Request-Id: uuid`
+- Responses: `200 { token, expires_in: 3600 }` | `401 INVALID_CRED` | `429 RATE_LIMITED` | `503 CACHE_UNAVAILABLE`
+
+## 3. State Machine & Edge Cases
+- Duplicate `X-Request-Id` within 60s -> return cached response (idempotent)
+- Redis timeout > 150ms -> fail-closed with `503` (never silently bypass rate limit)
+- Brute-force > 10 fails / IP / min -> return `429` with exponential backoff
+
+## 4. Quantitative SLOs & Budgets
+- Latency: `P95 < 80ms`, `P99 < 150ms` @ `200 QPS`; cache hit target `>= 90%`; memory `< 64 MB`
+
+## 5. Security & Permissions
+- Constant-time hash comparison (`timingSafeEqual`); redact `Authorization` and `password` in all logs
+
+## 6. Executable Proof Harness
+- Unit & negative tests: `npm test -- tests/auth.login.spec.ts` (covers 200/401/429/503/replay)
+- Load test: `k6 run load/login.js` (`http_req_duration{p(95)} < 80ms`, `0%` unexpected 5xx)
 ```
 
-*为什么有效*：你只需花 10 秒选方案，不用在聊天框里翻几百行长文；而下游写代码的 Agent 拿到的是精确到文件范围、错误码、延迟上限和验收命令的硬规格，不再靠猜。
-
-- **用可测约束替代形容词**：把口水话翻译为客观验收参数（单任务从 `~6` 个模糊猜测提升至 `48+` 个具体约束）。
-- **内置 5 大领域检查清单**（[`schemas.md`](skills/prompt-architect/schemas.md)）：覆盖 **软件/Agent**、**视频/动效**、**视觉/3D/CAD**、**硬件/PCB** 与 **商业战略/PPT**。
-- **双面交付 + 探查上限**：给人看 10 秒 `方案 1 / 方案 2 / 开干` 决策简报（告别聊天刷屏）；把完整规格落盘为 `.md` 交给执行代理；同时限制前期探查不超过 `15` 次读取，避免钻进 `node_modules/` 或 `dist/` 浪费额度。
+**拆解：上面的 `.md` 是怎么加工出来的？（3 步机械流程）**
+1. **第 1 步 · 术语升维（消灭空洞形容词）**：把「更快、更稳」强行翻译为可测工程原语（`P95 < 80ms`、`Idempotency Key`、`Fail-Closed Circuit Breaker`），不留任何模棱两可的修饰词。
+2. **第 2 步 · 套用领域骨架补全盲区（[`schemas.md`](skills/prompt-architect/schemas.md)）**：根据任务类型命中内置的 5 套领域矩阵之一（**软件工程**、**视频/动效**、**视觉/3D/CAD**、**硬件/PCB**、**商业文档/PPT**），把修改边界、接口契约、异常状态机、性能 SLO、安全红线和验收命令全部填实。
+3. **第 3 步 · 自检门禁 + 探查限流**：前期读取代码封顶 `15` 次（严禁钻进 `node_modules/` 或 `dist/`），并自检「资深工程师拿到这份 `.md` 是否还需要靠猜」，零盲区后才交由下游执行。
 
 ---
 
