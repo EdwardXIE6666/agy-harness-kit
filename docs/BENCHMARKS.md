@@ -15,6 +15,9 @@ python scripts/harness_doctor.py --rules-dir rules --strict
 # 18 hermetic runtime lifecycle hook unit tests (context gates, batch nudges, polling breaker)
 node scripts/test_hook.mjs
 
+# 8 hermetic cross-host installer & Claude Code hook adapter tests
+python scripts/test_install.py
+
 # 7 offline 0-CCU Colab GPU safety red-team tests (T4-BF16 block, .env block, SSH guard)
 python scripts/verify_colab_rules.py
 
@@ -52,4 +55,4 @@ The before/after benchmark figures in the README come from controlled internal e
 
 1. **Private Production Transcripts**: The 7-day telemetry audit (`45` sessions / `5,193` tool turns) comes from real engineering workloads that contain proprietary code and cannot be published raw. The **auditor logic** (`telemetry_audit.py`), **runtime hook guardrails** (`harness_guard_hook.mjs` + `test_hook.mjs`), and **static verifier** (`harness_doctor.py`) are 100% open and runnable locally.
 2. **Model & Host Variance**: Exact KV-cache hit rates and `Pass@1` lifts vary by LLM provider, caching TTL policy, and codebase complexity. Treat the numbers above as real observed order-of-magnitude effects rather than universal guarantees across every model.
-3. **Host-Specific Runtime Hooks**: The runtime hook suite (`hooks/hooks.json`, `harness_guard_hook.mjs`) and session rotation helper (`handoff_new_chat.py`) currently target Antigravity's native hook and local conversation APIs. Core rules (`rules/`), `prompt-architect` (`skills/prompt-architect/`), and `colab-offload` (`skills/colab-offload/` + `scripts/colab_*.py`) work across any host.
+3. **Host-Specific Runtime Hooks**: Antigravity uses `hooks/hooks.json` + `harness_guard_hook.mjs` + `handoff_new_chat.py`, while Claude Code uses the native adapter `scripts/claude_code_hook.mjs` (installed automatically via `scripts/install.py --target claude-code`). Core rules (`rules/`), `prompt-architect` (`skills/prompt-architect/`), and `colab-offload` work across all supported hosts.

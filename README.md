@@ -130,28 +130,30 @@ This kit prevents prompt drift with two simple constraints:
 git clone https://github.com/EdwardXIE6666/agy-harness-kit.git
 cd agy-harness-kit
 
-# 1. Verify rule budgets, secret sanitization, hooks, and GPU safety locally
+# 1. Install into your project for your host (non-destructive; supports --dry-run & --uninstall)
+python scripts/install.py --target claude-code --dest /path/to/your-project
+# Other targets: --target cursor | --target codex | --target antigravity
+# Add --with-colab to also install optional Cloud GPU offload scripts
+
+# 2. Verify rule budgets, secret sanitization, hooks, and cross-host installer locally
 python scripts/harness_doctor.py --rules-dir rules --strict
+python scripts/test_install.py
 
-# 2. (Optional) Dry-run local vs. cloud GPU auto-routing (0 cloud billing)
-python scripts/colab_offload.py --route auto --gpu L4,A100 --dry-run scripts/harness_doctor.py
-
-# 3. (Optional) Drop starter guardrails into any existing repository
-python scripts/init_project_harness.py --git /path/to/your-project
+# 3. Cleanly revert at any time (restores existing CLAUDE.md / AGENTS.md / settings.json)
+python scripts/install.py --dest /path/to/your-project --uninstall
 ```
-
-To use globally, copy `rules/`, `skills/`, and `hooks/` into your coding agent's config directory (or project root).
 
 ## Host compatibility
 
-Core rules and spec compilation are plain Markdown and work anywhere. Runtime lifecycle hooks and local session handoff currently target Antigravity's native hook/conversation APIs (Claude Code & Cursor adapters are on the roadmap):
+Core rules and spec compilation are plain Markdown and work anywhere. `scripts/install.py` adapts directory layout, frontmatter, and native hooks automatically per host:
 
-| Component | Claude Code / Cursor / Codex | Antigravity | Dependencies |
-| :--- | :---: | :---: | :--- |
-| **Core rules & `prompt-architect` v2.1** (`rules/`, `skills/prompt-architect/`) | Full | Full | None (Markdown) |
-| **Doctor, Telemetry & Repo Scaffolder** (`harness_doctor.py`, `init_project_harness.py`) | Full | Full | Python 3 stdlib |
-| **Colab GPU Offload** (`skills/colab-offload/`, `scripts/colab_*.py`) | Full (CLI) | Full (CLI) | Python 3 stdlib (`requests` optional for `colab_xfer.py`) |
-| **Runtime Hooks & Auto-Handoff** (`hooks/`, `harness_guard_hook.mjs`, `handoff_new_chat.py`) | Planned | Native | Node.js 20 / Python 3 stdlib |
+| Component | Claude Code | Cursor | Codex | Antigravity |
+| :--- | :---: | :---: | :---: | :---: |
+| **One-command installer & uninstall** (`scripts/install.py`) | Full (`CLAUDE.md` + `.claude/`) | Full (`.cursor/rules/*.mdc`) | Full (`AGENTS.md` + `.agents/`) | Full (`rules/` + `hooks/`) |
+| **Core rules & `prompt-architect` v2.1** | Full | Full | Full | Full |
+| **Runtime Guardrail Hooks** (`SessionStart` + `PreToolUse`) | Native (`claude_code_hook.mjs`) | Rules only | Rules only | Native (`harness_guard_hook.mjs`) |
+| **Doctor, Telemetry & Colab GPU Offload** (`--with-colab`) | Full (CLI) | Full (CLI) | Full (CLI) | Full (CLI) |
+| **Local Session Auto-Handoff** (`handoff_new_chat.py`) | Manual handoff | Manual handoff | Manual handoff | Native API |
 
 ## Repository layout
 
@@ -167,6 +169,8 @@ agy-harness-kit/
 ├── hooks/
 │   └── hooks.json                # Zero-wildcard runtime hook bindings
 ├── scripts/
+│   ├── install.py                # Cross-host installer & clean manifest uninstaller (+ test_install.py)
+│   ├── claude_code_hook.mjs      # Native Claude Code SessionStart & PreToolUse(Bash) hook adapter
 │   ├── harness_doctor.py         # Automated hygiene, sync, hook & safety verifier
 │   ├── harness_guard_hook.mjs    # Runtime polling breaker & batching nudges (+ test_hook.mjs)
 │   ├── handoff_new_chat.py       # Clean session rotation preserving active model

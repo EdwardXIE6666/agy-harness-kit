@@ -130,28 +130,30 @@
 git clone https://github.com/EdwardXIE6666/agy-harness-kit.git
 cd agy-harness-kit
 
-# 1. 本地一键校验规则体积、脱敏、实时钩子与 GPU 安全（纯标准库，零外部依赖）
+# 1. 一键安装到你的项目（非破坏式写入，支持 --dry-run 预演与 --uninstall 无损卸载）
+python scripts/install.py --target claude-code --dest /path/to/your-project
+# 其他宿主：--target cursor | --target codex | --target antigravity
+# 追加 --with-colab 可选安装云端 GPU 自动卸载脚本
+
+# 2. 本地一键校验规则、脱敏、实时钩子与跨宿主安装器（纯标准库，零外部依赖）
 python scripts/harness_doctor.py --rules-dir rules --strict
+python scripts/test_install.py
 
-# 2. （可选）本地 0 计费预演 CPU/GPU 自动分流
-python scripts/colab_offload.py --route auto --gpu L4,A100 --dry-run scripts/harness_doctor.py
-
-# 3. （可选）1 秒把基础护栏初始化进任意已有项目
-python scripts/init_project_harness.py --git /path/to/your-project
+# 3. 随时一键无损卸载（自动还原原有的 CLAUDE.md / AGENTS.md / settings.json）
+python scripts/install.py --dest /path/to/your-project --uninstall
 ```
-
-如果希望全局生效，把 `rules/`、`skills/` 和 `hooks/` 复制到你的编程 Agent 配置目录（或项目根目录）即可。
 
 ## 宿主兼容性说明
 
-核心规则与提示词编译器是纯 Markdown，跨平台通用；运行时生命周期钩子与跨会话接力目前原生适配 Antigravity（Claude Code / Cursor 适配器已在后续路线图中）：
+核心规则与提示词编译器是纯 Markdown，全平台通用；`scripts/install.py` 会按宿主自动适配目录结构、规则头格式与原生 Hook：
 
-| 模块 | Claude Code / Cursor / Codex | Antigravity | 运行依赖 |
-| :--- | :---: | :---: | :--- |
-| **核心规则 & `prompt-architect` v2.1**（`rules/`、`skills/prompt-architect/`） | 完整支持 | 完整支持 | 无（纯 Markdown） |
-| **机械体检 / 遥测 / 项目脚手架**（`harness_doctor.py`、`init_project_harness.py`） | 完整支持 | 完整支持 | Python 3 标准库 |
-| **Colab 云端显卡卸载**（`skills/colab-offload/`、`scripts/colab_*.py`） | 完整支持（CLI） | 完整支持（CLI） | Python 3 标准库（`colab_xfer.py` 可选 `requests`） |
-| **运行时钩子与自动接力**（`hooks/`、`harness_guard_hook.mjs`、`handoff_new_chat.py`） | 规划适配中 | 原生支持 | Node.js 20 / Python 3 标准库 |
+| 模块 | Claude Code | Cursor | Codex | Antigravity |
+| :--- | :---: | :---: | :---: | :---: |
+| **一键安装与无损卸载**（`scripts/install.py`） | 完整支持（`CLAUDE.md` + `.claude/`） | 完整支持（`.cursor/rules/*.mdc`） | 完整支持（`AGENTS.md` + `.agents/`） | 完整支持（`rules/` + `hooks/`） |
+| **核心规则 & `prompt-architect` v2.1** | 完整支持 | 完整支持 | 完整支持 | 完整支持 |
+| **运行时安全与防空转 Hook** | 原生支持（`claude_code_hook.mjs`） | 规则层生效 | 规则层生效 | 原生支持（`harness_guard_hook.mjs`） |
+| **体检 / 遥测 / Colab GPU 卸载**（`--with-colab`） | 完整支持（CLI） | 完整支持（CLI） | 完整支持（CLI） | 完整支持（CLI） |
+| **满窗本地自动换窗接力**（`handoff_new_chat.py`） | 手动换窗 | 手动换窗 | 手动换窗 | 原生 API |
 
 ## 仓库目录结构
 
@@ -167,6 +169,8 @@ agy-harness-kit/
 ├── hooks/
 │   └── hooks.json                # 零通配符运行时钩子绑定配置
 ├── scripts/
+│   ├── install.py                # 跨宿主一键安装器与无损卸载器（附 test_install.py）
+│   ├── claude_code_hook.mjs      # Claude Code 原生 SessionStart 与 PreToolUse(Bash) 钩子适配器
 │   ├── harness_doctor.py         # 规则体积、脱敏、契约同步、钩子与安全自动体检
 │   ├── harness_guard_hook.mjs    # 盘中轮询熔断与合批提示钩子（附 test_hook.mjs）
 │   ├── handoff_new_chat.py       # 保留当前模型的跨窗口干净接力脚本

@@ -2,6 +2,17 @@
 
 All notable changes to **AGY Harness Kit** are documented in this file.
 
+## [v2.5.0] - 2026-12-22
+
+### Added
+- **Zero-Dependency Cross-Host Installer (`scripts/install.py`)**:
+  - One-command install, `--dry-run`, idempotent updates, and clean manifest-based `--uninstall` across `claude-code`, `cursor`, `codex`, and `antigravity` (with optional `--with-colab`).
+  - Preserves existing user content via managed HTML fences (`CLAUDE.md` / `AGENTS.md`), non-destructive `.claude/settings.json` hook merging, and native `.cursor/rules/*.mdc` frontmatter generation.
+- **Native Claude Code Hook Adapter (`scripts/claude_code_hook.mjs`)**:
+  - Implements Claude Code's `SessionStart` (`additionalContext`) and narrow `PreToolUse(Bash)` (`permissionDecision: "deny"`) guards blocking `.env`/private-key exfiltration and naive sleep-polling loops.
+- **Hermetic Cross-Host Test Suite (`scripts/test_install.py`)**:
+  - Added 8 isolated tests verifying all 4 hosts, idempotency, non-destructive uninstall, and live Node.js execution of `claude_code_hook.mjs`, wired into `.github/workflows/ci.yml`.
+
 ## [v2.4.0] - 2026-12-22
 
 ### Added

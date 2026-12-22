@@ -33,6 +33,11 @@ jobs:
       - name: Verify zero-dependency core (Harness Doctor + hooks + red-team + telemetry)
         run: python scripts/harness_doctor.py --rules-dir rules --strict
 
+      - name: Verify cross-host installer & Claude Code hook adapter
+        run: |
+          node --check scripts/claude_code_hook.mjs
+          python scripts/test_install.py
+
       - name: Verify AST local dry-run (0 cloud billing)
         run: python scripts/colab_offload.py --route auto --gpu L4,A100 --dry-run scripts/harness_doctor.py
 
