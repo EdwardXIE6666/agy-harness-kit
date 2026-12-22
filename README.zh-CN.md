@@ -1,59 +1,49 @@
-<div align="center">
+# AGY Harness Kit
 
-# ⚡ AGY Harness Kit
+一套轻量（`<4.5 KB`、零外部依赖）的编程 Agent 工程护栏，可直接放入 Claude Code、Cursor、Codex、Antigravity 或任意代码仓库根目录使用。
 
-### **裸跑 AI 像唯唯诺诺的实习生；按 5 步装上这套工程护栏，它像一支资深研发团队一样运转。**
+[![License: MIT](https://img.shields.io/badge/License-MIT-gray.svg)](LICENSE)
+[![Core Footprint](https://img.shields.io/badge/核心体积-%3C4.5%20KB-blue.svg)](rules/AGENTS.md)
+[![Dependencies](https://img.shields.io/badge/外部依赖-零依赖%20(标准库)-green.svg)](scripts/harness_doctor.py)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
-[![Footprint](https://img.shields.io/badge/核心规则-%3C4.5%20KB-6366f1.svg)](rules/AGENTS.md)
-[![Dependencies](https://img.shields.io/badge/外部依赖-零依赖%20(标准库)-0ea5e9.svg)](scripts/harness_doctor.py)
-[![SWE Pass@1](https://img.shields.io/badge/SWE%20Pass%401-3.05x%20提升-10b981.svg)](assets/zh/hero_scorecard.png)
-[![KV-Cache Hit](https://img.shields.io/badge/KV--Cache%20命中-93.8%25-10b981.svg)](assets/zh/upgrade_04_cache_hooks_scorecard.png)
-[![Input Bloat](https://img.shields.io/badge/无效新输入--71.3%25-8b5cf6.svg)](assets/zh/upgrade_04_cache_hooks_scorecard.png)
+[English](README.md) · **简体中文**
 
-**[English](README.md)** | **简体中文**
+---
 
-<br/>
+大多数时候，AI 写代码翻车并不是底层模型不够强，而是模型外围缺少工程约束：需求太模糊就靠猜、跨文件大重构全塞进同一个长会话导致失忆、重算力任务把本地笔记本卡死或忘关云端显卡烧钱、长对话里缓存频繁失效和无意义轮询悄悄把 Token 耗光。
+
+**AGY Harness Kit** 把这五个环节串成了一条完整的闭环工作流——全部用纯 Markdown 规则、两个核心技能和标准库脚本实现，不需要部署任何重型编排框架。
 
 ![裸跑 AI vs AGY Harness Kit 客观对比](assets/zh/hero_scorecard.png)
 
-</div>
+## 整体工作流：一个需求如何走完全程
 
----
+在装上这套护栏后，每一个非琐碎任务都会顺着同一条链路流转：
 
-> **Prompt Engineering 已死，欢迎来到 Harness Engineering（`Agent = Model + Harness`）。**
-> **AGY Harness Kit** 是一套零依赖、跨平台通用的 `<4.5 KB` Agent 工程护栏套件（`rules/` + `skills/` + `hooks/` + `scripts/`），可直接用于 Claude Code、Cursor、Codex、Antigravity 或任意大模型编程工具。与其反复祈求模型「认真思考」，不如通过 **5 个循序渐进的工程护栏**，用客观可衡量的指标解决规划模糊、重构失控、算力卡死、Token 浪费和虚假完成。
-
-### 🗺️ 5 个循序渐进的核心提升点
-
-| 阶段 | 提升点 | 解决什么常见痛点 | 客观可衡量结果 |
-| :---: | :--- | :--- | :--- |
-| **01** | [**规格编译器**](#提升点-1--把模糊需求编译成可量化规格) | 需求太短 → AI 瞎猜且刷出长篇废话 | 可测约束密度 **`8×`**（`~6 → 48+` 项具体参数） |
-| **02** | [**智能任务路由**](#提升点-2--小改动直出大重构自动切片) | 小改动过度设计；大重构撑爆上下文 | 盲测路由准确率 **`100%`**（延迟 **`-0.19s`**） |
-| **03** | [**零泄漏云端显卡**](#提升点-3--零泄漏云端-gpu-自动卸载) | 轻薄本跑模型卡死 + 云端显卡忘关机扣费 | CPU 脚本 **`0s`** 本地直跑 · **`0`** 空置虚拟机残留 |
-| **04** | [**Token 与缓存经济性**](#提升点-4--压降-token-冗余并保护-kv-cache) | 未缓存提示词墙、缓存冷重置与轮询空转 | 无效新输入 **`-71.3%`** · 缓存命中 **`93.8%`** · 轮询浪费 **`-60.7%`** |
-| **05** | [**反臃肿验真闭环**](#提升点-5--把踩坑经验沉淀为自动化代码检查) | 提示词规则越写越长；AI 口头宣称完成却没跑测试 | 核心体积锁死 **`<4.5 KB`** · 提示词瘦身 **`-23%`** · 真测试凭证 |
-
----
-
-## 提升点 1 · 把模糊需求编译成可量化规格
-
-**常见痛点：** 扔给裸跑 AI 一句口语需求（「把登录接口改得更稳、更快一点」），它通常只会猜出 ~6 个模糊点，漏掉边界条件与异常状态，写完的代码极易返工。
-
-**什么是提示词加工：** [`skills/prompt-architect/SKILL.md`](skills/prompt-architect/SKILL.md) + [`schemas.md`](skills/prompt-architect/schemas.md) 会在写代码前对你的原始提示词做一次**工程化编译**——把所有不可验收的形容词（「更稳、更快、干净」）视为编译错误，按领域骨架扩展成一份可直接交给 Agent 严格执行的 `.md` 规格提示词。
-
-![提升点 1 规格编译器](assets/zh/upgrade_01_spec_compiler.png)
-
-#### 完整加工示例：1 句大白话 → 编译后的完整 `.md` 提示词
-
-**原始输入（1 句话）：**
 ```text
-把登录接口改得更稳、更快一点
+你的一句话需求
+  │
+  ├─ 1. 编译规格   skills/prompt-architect/   把模糊口语编译成「验真优先」的 .md 规格书
+  ├─ 2. 路由执行   rules/coding-executor.md   小改动主会话直出；大重构拆成隔离切片
+  ├─ 3. 算力分流   skills/colab-offload/      CPU 本地直跑；重 GPU 任务自动上云并自动关机
+  ├─ 4. 盘中护栏   hooks/ + handoff           保住 KV-Cache 热命中；盘中拦截轮询空转
+  └─ 5. 闭环验真   scripts/harness_doctor.py  无真实测试输出不算完成；把踩坑沉淀成检查脚本
 ```
 
-**经过 `prompt-architect` v2.1 加工后自动生成的 `.md` 规格书（验真优先、区分 `[VERIFIED]` 与 `[ASSUMED]`、按 [`schemas.md`](skills/prompt-architect/schemas.md) 条件展开）：**
+这五步环环相扣：上一步解决「想清楚」，下一步解决「怎么写、在哪算、怎么省、怎么验」。你可以全套启用，也可以只挑其中某一块放进自己的项目。
+
+---
+
+## 1. 动手写代码前，先做提示词编译
+
+当你随口说一句「把登录接口改得更稳、更快一点」，裸跑 AI 通常只会凭感觉猜五六个模糊点就开始改代码。[`skills/prompt-architect`](skills/prompt-architect/SKILL.md) 会在动代码前把这句话编译成一份可机检的 `.md` 规格书，并依据 [`schemas.md`](skills/prompt-architect/schemas.md) 中的 7 套领域骨架（软件工程、排障/RCA、数据/ML 评测、视频/动效、3D/CAD、硬件/PCB、商业文档）补齐盲区。
+
+![提示词加工：把大白话折射为硬规格](assets/zh/upgrade_01_spec_compiler.png)
+
+下面就是那句大白话在动手前被实际加工出的 `.md` 规格原文：
+
 ```markdown
-# Compiled Prompt / Master Spec: Login API Hardening [L2 Full · Software]
+# Spec: Login API Hardening [L2 Full · Software]
 
 ## 0. Proof-First Acceptance & Negative Locks (验真与禁区置顶)
 - 改前必挂、改后必过：`npm test -- tests/auth.login.spec.ts`（覆盖 200/401/429/503/重放）
@@ -74,125 +64,104 @@
 - [已跳过 · N/A] 响应式 UI / 云端 GPU 路由（与本任务无关，直接省略，避免过度设计）
 ```
 
-**拆解：v2.1 提示词编译器背后的 4 个反踩坑设计**
-1. **验真与禁区置顶（Proof-First）**：先锁死「改前必挂、改后必过」的测试命令和 `NEVER` 禁区，再展开实现细节，大幅减少返工与误改。
-2. **隔离事实与脑补（`[VERIFIED]` vs `[ASSUMED]`）**：防止**伪精确**——像 `P95 < 80ms` 这类 AI 补全的参考阈值必须标明 `[ASSUMED]` 交由人确认，避免下游 Agent 把猜测当圣旨。
-3. **条件化分级展开（`L1 轻量` vs `L2 完整`）**：内置 **7 套领域骨架**（**软件工程**、**排障/RCA**、**数据/ML 评测**、**视频/动效**、**视觉/3D/CAD**、**硬件/PCB**、**商业文档/PPT**），只激活与任务相关的模块，小需求绝不凑表过度设计。
-4. **前期探查限流（`<=15` 次读取封顶）**：规划阶段严禁钻进 `node_modules/` 或 `dist/` 浪费上下文。
+这套编译器的三个关键设计：
+- **验真与 `NEVER` 禁区置顶**：先锁死「改前必挂、改后必过」的测试和禁改范围，再谈实现方案，大幅减少返工。
+- **区分 `[VERIFIED]` 与 `[ASSUMED]`**：把仓库里读到的事实和 AI 补充的默认阈值明确分开，避免「伪精确」诱发不必要的过度设计。
+- **按复杂度分级展开（`L1 轻量` / `L2 完整`）**：只激活与当前任务相关的模块，并限制规划阶段最多读取 `15` 次文件，防止钻进 `node_modules/` 或 `dist/` 浪费上下文。
 
 ---
 
-## 提升点 2 · 小改动直出，大重构自动切片
+## 2. 按改动体量自动匹配执行通道
 
-**常见痛点：** 裸跑 Agent 往往走两个极端——改 2 行代码也要拉起笨重的子代理，或者把跨多个模块的大重构硬塞进同一个主会话，直到上下文失控、改崩其他文件。
+规格定好之后，下一个常见问题是执行方式错配：改 2 行小错也拉起子代理会白白多出等待时间，而把跨 10 个文件的重构硬塞进主会话则会让上下文迅速失控。
 
-**解决机制：** [`rules/coding-executor.md`](rules/coding-executor.md) + [`scripts/telemetry_audit.py`](scripts/telemetry_audit.py) 用明确的文件数与代码行数阈值自动分流，在未见过的盲测任务集上实现 **`88.3% → 100%` 准确率**、**`85.0% → 100%` 三次重复稳定性**，且路由延迟降低 **`0.19s`**。
+[`rules/coding-executor.md`](rules/coding-executor.md) 用清晰的文件数和行数边界自动分流——在未见任务的盲测评测中达到 `100%` 路由准确率与 `100%` 三次重复一致性（路由延迟还比基线快 `0.19s`）：
 
-![提升点 2 智能任务路由](assets/zh/upgrade_02_routing_scorecard.png)
+![智能任务路由](assets/zh/upgrade_02_routing_scorecard.png)
 
-| 任务体量 | 自动执行通道 | 验收门禁 |
-| :--- | :--- | :--- |
-| **小改动（`<=3` 文件且 `<=150` 行）** | **主会话直接修改**（`0s` 派发开销） | 局部自检 + Diff 复核 |
-| **大重构（`>3` 文件或 `>150` 行）** | **隔离切片编码（每片 `<=20` 轮）** + 文件写围栏 | 分片 `测试 → 修复 → 通过` + 全量 Diff |
-| **批量图片（`>=3` 张截图或幻灯片）** | **独立视觉 QA 代理（`<=16` 张/批）** | 只返回纯文本缺陷清单（不污染主会话缓存） |
+- **小改动（`<=3` 文件且 `<=150` 行）**：直接在主会话完成，零派发开销。
+- **跨模块大重构（`>3` 文件或 `>150` 行）**：拆成每片不超过 `20` 轮的隔离编码任务，带上文件写围栏和分片测试门禁，并由 [`scripts/telemetry_audit.py`](scripts/telemetry_audit.py) 审计真实生产执行质量。
+- **批量视觉检查（`>=3` 张截图或幻灯片）**：交给独立视觉 QA 代理只吐纯文本缺陷清单，避免成批图片打穿主会话缓存。
 
 ---
 
-## 提升点 3 · 零泄漏云端 GPU 自动卸载
+## 3. 重算力自动上云，用完保证关机
 
-**常见痛点：** 本地笔记本跑 PyTorch、Whisper、ComfyUI 或 Blender Cycles 极易卡死；而直接上云端 Notebook 又容易跑完忘关机一夜烧光算力，甚至误把本地 `.env` 密钥上传到云端。
+普通代码在本地跑最快；可一旦涉及 PyTorch、Whisper、ComfyUI 或 Blender 渲染，轻薄本会直接卡死，而手动上云端 Notebook 又经常忘关机烧钱，甚至误把本地 `.env` 密钥同步上去。
 
-**解决机制：** [`skills/colab-offload`](skills/colab-offload/SKILL.md) 把云端 GPU 封装成自动识别依赖、严防密钥泄露且保证自动关机的本地命令。
+[`skills/colab-offload`](skills/colab-offload/SKILL.md) 与 [`scripts/colab_offload.py`](scripts/colab_offload.py) 把本地和云端算力统一到了同一条命令下：
 
-![提升点 3 零泄漏云端显卡卸载](assets/zh/upgrade_03_colab_offload.png)
+![零泄漏云端显卡卸载](assets/zh/upgrade_03_colab_offload.png)
 
-- **CPU 脚本零开销本地直跑**：`--route auto` 自动解析 Python AST 依赖（`torch`、`transformers`、`diffusers`、`whisper`、`bpy`），无需 GPU 的脚本 `0s` 本地直接执行。
-- **高配显卡自动同步 + 密钥零上传**：重算力任务自动调度到 `L4 / A100` 显卡并同步代码，避开慢速算力陷阱，且严格拦截 `.env` 与私钥文件上传。
-- **自动关机零空置实例**：超时看门狗与 `SIGINT`/`SIGTERM` 信号捕获兜底执行关机，确保 **`0` 台空置虚拟机**留到过夜。
+加上 `--route auto` 后，脚本会先通过 Python AST 扫描导入依赖：不涉及 GPU 的脚本 `0s` 本地直跑；检测到 GPU 依赖的任务会自动把代码同步到 `L4` / `A100` 云端环境（严禁上传 `.env` 和私钥），通过 [`colab_xfer.py`](scripts/colab_xfer.py) 做长连接分片传输，并用超时看门狗与 `SIGINT`/`SIGTERM` 信号捕获兜底关机，确保退出后残留 **`0` 台空置虚拟机**。
 
 ---
 
-## 提升点 4 · 压降 Token 冗余并保护 KV-Cache
+## 4. 在长会话里保住 KV-Cache、掐断空转
 
-**常见痛点：** 长对话中 API 账单往往悄悄翻倍——每轮塞入大量未缓存文本、会话中途切换模型打穿 KV-Cache，以及 Agent 在后台反复轮询任务状态或逐条串行执行终端命令。
+就算前面规划和路由都没问题，长会话依然有三个隐形 Token 黑洞：每轮重复塞入冗长的未缓存提示词、会话中途切模型打穿 KV-Cache，以及 Agent 在盘中反复轮询状态或一条条串行跑命令。
 
-**解决机制：** `<4.5 KB` 极简核心规则、零通配符运行时钩子（[`hooks/hooks.json`](hooks/hooks.json) + [`scripts/harness_guard_hook.mjs`](scripts/harness_guard_hook.mjs)）配合干净的自动接力脚本（[`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py)），在正常工具 **`0 ms` 额外延迟**的前提下实时止损。
+![Token 与 KV-Cache 经济性](assets/zh/upgrade_04_cache_hooks_scorecard.png)
 
-![提升点 4 Token 与缓存经济性](assets/zh/upgrade_04_cache_hooks_scorecard.png)
-
-- **未缓存新输入减少 `-71.3%`**：把常驻规则锁死在 `<4.5 KB` 并将长规格落盘 `.md`，大幅削减每轮重算的未缓存 Token。
-- **KV-Cache 冷重置下降 `-63.6%`（`6.6% → 2.4%`）**：保持单会话单模型稳态，热缓存命中率稳定在 **`93.8%`**（命中缓存的 Token 成本比新输入低 `5×–10×`）。
-- **轮询空转浪费下降 `-60.7%`（正常工具 `0 ms` 延迟税）**：禁用 `*` 通配符钩子，精准在盘中拦截重复状态轮询并提示合批串行命令。
+- **压降未缓存新输入（`-71.3%`）**：常驻核心规则控制在 `<4.5 KB`，长规格自动落盘 `.md`，避免每轮重算大片新文本。
+- **稳住单模型热缓存（冷重置 `-63.6%`）**：避免会话中途无故切模型，热缓存命中率稳定在 `93.8%`（命中缓存的 Token 单价通常比新输入低 `5×–10×`）。
+- **零延迟盘中熔断（轮询浪费 `-60.7%`）**：[`hooks/hooks.json`](hooks/hooks.json) 与 [`scripts/harness_guard_hook.mjs`](scripts/harness_guard_hook.mjs) 禁用 `*` 通配符钩子，正常工具调用 `0 ms` 额外延迟，只在发生重复状态轮询时实时拦截，并在串行工具链过长时提示合批；会话接近上限时由 [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) 保留原模型干净换窗。
 
 ---
 
-## 提升点 5 · 把踩坑经验沉淀为自动化代码检查
+## 5. 闭环验真：不让规则文件越用越烂
 
-**常见痛点：** 绝大多数 Agent 配置越用越臃肿——每次踩坑都往 `AGENTS.md` 追加一段规则，提示词越来越长、文档前后矛盾，而且 AI 经常嘴上说「改好了」却根本没跑测试。
+很多人的 Agent 配置用上两周就开始腐化：每次踩坑都往 `AGENTS.md` 里加一段话，规则越积越厚、前后打架，AI 也渐渐变成嘴上说「改好了」却根本不跑测试。
 
-**解决机制：** [`scripts/harness_doctor.py`](scripts/harness_doctor.py) + [`rules/lessons.md`](rules/lessons.md) 通过硬限制文字教训上限（`<=15` 条），把可机检的规范直接升级成确定性脚本探针。
+![把踩坑教训升级为自动化代码](assets/zh/upgrade_05_closed_loop_doctor.png)
 
-![提升点 5 反臃肿验真闭环](assets/zh/upgrade_05_closed_loop_doctor.png)
-
-- **核心体量永久锁死 `<4.5 KB`（提示词瘦身 `-23%`）**：拒绝规则文件无限膨胀，把体积预算、路径与密钥脱敏、跨文档同步及钩子校验全部交给命令行脚本。
-- **无真实测试输出不放行**：非琐碎交付必须附上真实命令输出与代码 Diff，彻底杜绝口头宣称完成。
-- **自治推进，仅在关键节点请示**：低风险可逆闭环自动跑通，只在涉及付费/不可逆操作、方案路线分叉或人工登录/验证码时暂停。
+这套护栏靠两条简单铁律守住下限：
+1. **文字教训设硬顶，可机检规则进代码**：[`rules/lessons.md`](rules/lessons.md) 封顶 `15` 条单行规则；凡是能用脚本检查的规范，一律沉淀进 [`scripts/harness_doctor.py`](scripts/harness_doctor.py)，把核心规则长期锁死在 `<4.5 KB`（提示词体积减少 `23%`）。
+2. **用机器输出说话**：非琐碎修改必须附上真实测试输出与代码 Diff 才算交付；低风险可逆闭环自动跑到底，只在涉及不可逆/付费动作、真正的设计分叉或人工登录验证码时停下来等你拍板。
 
 ---
 
-## ⚡ 30 秒快速上手
+## 快速上手
 
 ```bash
-# 1. 克隆仓库
 git clone https://github.com/EdwardXIE6666/agy-harness-kit.git
 cd agy-harness-kit
 
-# 2. 将 rules/、skills/ 与 hooks/ 放入你的 Agent 配置目录
-#    （Claude Code、Cursor、Codex、Antigravity 或项目根目录）
-
-# 3. 本地一键校验规则体积、脱敏、钩子与 GPU 安全（零外部依赖）
+# 1. 本地一键校验规则体积、脱敏、实时钩子与 GPU 安全（纯标准库，零外部依赖）
 python scripts/harness_doctor.py --rules-dir rules --strict
 
-# 4. （可选）本地 0 计费预演 GPU 自动分流
+# 2. （可选）本地 0 计费预演 CPU/GPU 自动分流
 python scripts/colab_offload.py --route auto --gpu L4,A100 --dry-run scripts/harness_doctor.py
 
-# 5. （可选）1 秒为任意业务仓库初始化工程护栏
+# 3. （可选）1 秒把基础护栏初始化进任意已有项目
 python scripts/init_project_harness.py --git /path/to/your-project
 ```
 
----
+如果希望全局生效，把 `rules/`、`skills/` 和 `hooks/` 复制到你的编程 Agent 配置目录（或项目根目录）即可。
 
-## 🧭 方案对比与仓库清单
+## 仓库目录结构
 
-| 方案流派 | 规格编译 | 任务路由 | 云端 GPU 卸载 | 自动化验收 | 接入体量 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **裸跑大模型** | 无（靠猜） | 单会话硬塞直到失忆 | 仅本地终端 | 口头宣称完成 | 零散提示词 |
-| **提示词合集包** | 堆砌形容词 | 无 | 无 | 无 | 冗长 `.md` 文档墙 |
-| **重型编排框架** *(OpenHands / LangGraph)* | 绑定特定运行时 | 服务端事件图 | Docker / 付费云沙盒 | 依赖服务端网关 | 整套重基础设施 |
-| **⚡ AGY Harness Kit** | **清单编译器（`8×`）** | **直出 / 隔离切片** | **本地 vs `L4/A100`（零泄漏）** | **CLI 脚本 + 实时钩子** | **`<4.5 KB` + 纯 Py3 标准库** |
+```text
+agy-harness-kit/
+├── rules/
+│   ├── AGENTS.md                 # <4.5 KB 核心总控规则与交付验真标准
+│   ├── coding-executor.md        # 小改动直出 vs 大重构切片分流规则
+│   └── lessons.md                # 封顶 15 条的复利错题本
+├── skills/
+│   ├── prompt-architect/         # v2.1 条件化验真优先规格编译器 + 7 大领域骨架
+│   └── colab-offload/            # 本地/云端 GPU 自动卸载手册
+├── hooks/
+│   └── hooks.json                # 零通配符运行时钩子绑定配置
+├── scripts/
+│   ├── harness_doctor.py         # 规则体积、脱敏、契约同步、钩子与安全自动体检
+│   ├── harness_guard_hook.mjs    # 盘中轮询熔断与合批提示钩子（附 test_hook.mjs）
+│   ├── handoff_new_chat.py       # 保留当前模型的跨窗口干净接力脚本
+│   ├── telemetry_audit.py        # 生产执行质量遥测审计脚本
+│   ├── init_project_harness.py   # 1 秒项目护栏初始化脚手架
+│   └── colab_*.py                # GPU 自动分流、分片直传、网页接管、SSH 守卫与监控
+└── templates/project/            # 开箱即用的项目级 AGENTS.md、PROJECT_MAP.md 与验真脚本
+```
 
-<details>
-<summary><strong>📦 完整仓库文件清单</strong></summary>
-
-| 模块 | 文件 | 职责 |
-| :--- | :--- | :--- |
-| **核心控制** | [`rules/AGENTS.md`](rules/AGENTS.md) | `<4.5 KB` 核心控制面、决策闸门与机器验真规范 |
-| **01 · 编译** | [`skills/prompt-architect/SKILL.md`](skills/prompt-architect/SKILL.md) + [`schemas.md`](skills/prompt-architect/schemas.md) | 条件化验真优先规格编译器（v2.1）+ 7 大领域骨架 |
-| **02 · 路由** | [`rules/coding-executor.md`](rules/coding-executor.md) + [`scripts/telemetry_audit.py`](scripts/telemetry_audit.py) | 直出与切片路由规则 + 生产遥测审计器 |
-| **03 · 显卡** | [`skills/colab-offload/SKILL.md`](skills/colab-offload/SKILL.md) + [`colab_offload.py`](scripts/colab_offload.py) | AST 自动分流、`L4/A100` 卸载、密钥拦截与零泄漏执行器 |
-| **03 · 显卡** | [`colab_xfer.py`](scripts/colab_xfer.py)、[`colab_attach.py`](scripts/colab_attach.py)、[`colab_ssh_guard.py`](scripts/colab_ssh_guard.py)、[`colab_monitor.py`](scripts/colab_monitor.py) | Keep-Alive 分片传输、网页运行时接管、SSH 守卫与显存监控 |
-| **03 · 测试** | [`scripts/verify_colab_rules.py`](scripts/verify_colab_rules.py) + [`test_colab_fast_path.py`](scripts/test_colab_fast_path.py) | 离线 GPU 安全测试 + 传输回归单测 |
-| **04 · 钩子** | [`hooks/hooks.json`](hooks/hooks.json) + [`harness_guard_hook.mjs`](scripts/harness_guard_hook.mjs) + [`test_hook.mjs`](scripts/test_hook.mjs) | 运行时轮询断路器、合批提示与单元测试 |
-| **04 · 接力** | [`scripts/handoff_new_chat.py`](scripts/handoff_new_chat.py) | 跨平台 Python 3 干净换窗接力脚本 |
-| **05 · 体检** | [`scripts/harness_doctor.py`](scripts/harness_doctor.py) + [`rules/lessons.md`](rules/lessons.md) | 自动化 CLI 健康检查器 + `<=15` 条错题本上限 |
-| **05 · 模板** | [`scripts/init_project_harness.py`](scripts/init_project_harness.py) + [`templates/project/`](templates/project) | 1 秒仓库初始化脚本与项目启动模板 |
-
-</details>
-
----
-
-> **如果 AGY Harness Kit 帮你把模糊需求变成了清晰规格、可控切片和更低的 Token 账单——顺手点个 ⭐ Star 吧！**
-
-## 📄 开源协议
+## 开源协议
 
 [MIT](LICENSE) © 2026 [EdwardXIE6666](https://github.com/EdwardXIE6666)
