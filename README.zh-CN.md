@@ -2,9 +2,10 @@
 
 一套轻量（`<4.5 KB`、零外部依赖）的编程 Agent 工程护栏，可直接放入 Claude Code、Cursor、Codex、Antigravity 或任意代码仓库根目录使用。
 
+[![CI](https://github.com/EdwardXIE6666/agy-harness-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/EdwardXIE6666/agy-harness-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-gray.svg)](LICENSE)
 [![Core Footprint](https://img.shields.io/badge/核心体积-%3C4.5%20KB-blue.svg)](rules/AGENTS.md)
-[![Dependencies](https://img.shields.io/badge/外部依赖-零依赖%20(标准库)-green.svg)](scripts/harness_doctor.py)
+[![Dependencies](https://img.shields.io/badge/核心依赖-零依赖%20(标准库)-green.svg)](scripts/harness_doctor.py)
 
 [English](README.md) · **简体中文**
 
@@ -15,6 +16,8 @@
 **AGY Harness Kit** 把这五个环节串成了一条完整的闭环工作流——全部用纯 Markdown 规则、两个核心技能和标准库脚本实现，不需要部署任何重型编排框架。
 
 ![裸跑 AI vs AGY Harness Kit 客观对比](assets/zh/hero_scorecard.png)
+
+*数据测量口径、可离线复现命令与局限性说明见 [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)。*
 
 ## 整体工作流：一个需求如何走完全程
 
@@ -139,6 +142,17 @@ python scripts/init_project_harness.py --git /path/to/your-project
 
 如果希望全局生效，把 `rules/`、`skills/` 和 `hooks/` 复制到你的编程 Agent 配置目录（或项目根目录）即可。
 
+## 宿主兼容性说明
+
+核心规则与提示词编译器是纯 Markdown，跨平台通用；运行时生命周期钩子与跨会话接力目前原生适配 Antigravity（Claude Code / Cursor 适配器已在后续路线图中）：
+
+| 模块 | Claude Code / Cursor / Codex | Antigravity | 运行依赖 |
+| :--- | :---: | :---: | :--- |
+| **核心规则 & `prompt-architect` v2.1**（`rules/`、`skills/prompt-architect/`） | 完整支持 | 完整支持 | 无（纯 Markdown） |
+| **机械体检 / 遥测 / 项目脚手架**（`harness_doctor.py`、`init_project_harness.py`） | 完整支持 | 完整支持 | Python 3 标准库 |
+| **Colab 云端显卡卸载**（`skills/colab-offload/`、`scripts/colab_*.py`） | 完整支持（CLI） | 完整支持（CLI） | Python 3 标准库（`colab_xfer.py` 可选 `requests`） |
+| **运行时钩子与自动接力**（`hooks/`、`harness_guard_hook.mjs`、`handoff_new_chat.py`） | 规划适配中 | 原生支持 | Node.js 20 / Python 3 标准库 |
+
 ## 仓库目录结构
 
 ```text
@@ -159,6 +173,10 @@ agy-harness-kit/
 │   ├── telemetry_audit.py        # 生产执行质量遥测审计脚本
 │   ├── init_project_harness.py   # 1 秒项目护栏初始化脚手架
 │   └── colab_*.py                # GPU 自动分流、分片直传、网页接管、SSH 守卫与监控
+├── docs/
+│   └── BENCHMARKS.md             # 评测方法论、离线复现命令与局限说明
+├── CHANGELOG.md
+├── CONTRIBUTING.md
 └── templates/project/            # 开箱即用的项目级 AGENTS.md、PROJECT_MAP.md 与验真脚本
 ```
 

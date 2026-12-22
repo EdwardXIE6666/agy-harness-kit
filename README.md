@@ -2,9 +2,10 @@
 
 A lightweight (`<4.5 KB`, zero-dependency) engineering harness for coding agents — built to drop into Claude Code, Cursor, Codex, Antigravity, or any repo root.
 
+[![CI](https://github.com/EdwardXIE6666/agy-harness-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/EdwardXIE6666/agy-harness-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-gray.svg)](LICENSE)
 [![Core Footprint](https://img.shields.io/badge/Core-%3C4.5%20KB-blue.svg)](rules/AGENTS.md)
-[![Dependencies](https://img.shields.io/badge/Dependencies-None%20(Stdlib)-green.svg)](scripts/harness_doctor.py)
+[![Dependencies](https://img.shields.io/badge/Core%20Deps-None%20(Stdlib)-green.svg)](scripts/harness_doctor.py)
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -15,6 +16,8 @@ Most coding agents don't fail because the underlying model is weak. They fail be
 **AGY Harness Kit** addresses these five failure modes as a single, end-to-end workflow — packaged as plain Markdown rules, two focused skills, and standard-library scripts with no framework lock-in.
 
 ![Bare AI vs AGY Harness Kit](assets/hero_scorecard.png)
+
+*See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for measurement methodology, offline reproducible suites, and caveats.*
 
 ## How the pieces fit together
 
@@ -139,6 +142,17 @@ python scripts/init_project_harness.py --git /path/to/your-project
 
 To use globally, copy `rules/`, `skills/`, and `hooks/` into your coding agent's config directory (or project root).
 
+## Host compatibility
+
+Core rules and spec compilation are plain Markdown and work anywhere. Runtime lifecycle hooks and local session handoff currently target Antigravity's native hook/conversation APIs (Claude Code & Cursor adapters are on the roadmap):
+
+| Component | Claude Code / Cursor / Codex | Antigravity | Dependencies |
+| :--- | :---: | :---: | :--- |
+| **Core rules & `prompt-architect` v2.1** (`rules/`, `skills/prompt-architect/`) | Full | Full | None (Markdown) |
+| **Doctor, Telemetry & Repo Scaffolder** (`harness_doctor.py`, `init_project_harness.py`) | Full | Full | Python 3 stdlib |
+| **Colab GPU Offload** (`skills/colab-offload/`, `scripts/colab_*.py`) | Full (CLI) | Full (CLI) | Python 3 stdlib (`requests` optional for `colab_xfer.py`) |
+| **Runtime Hooks & Auto-Handoff** (`hooks/`, `harness_guard_hook.mjs`, `handoff_new_chat.py`) | Planned | Native | Node.js 20 / Python 3 stdlib |
+
 ## Repository layout
 
 ```text
@@ -159,6 +173,10 @@ agy-harness-kit/
 │   ├── telemetry_audit.py        # Production execution telemetry auditor
 │   ├── init_project_harness.py   # 1-second repo bootstrapper
 │   └── colab_*.py                # Offload, chunked transfer, web attach, SSH guard & monitor
+├── docs/
+│   └── BENCHMARKS.md             # Measurement methodology, reproducible commands & caveats
+├── CHANGELOG.md
+├── CONTRIBUTING.md
 └── templates/project/            # Drop-in AGENTS.md, PROJECT_MAP.md & verify_receipt.py
 ```
 
