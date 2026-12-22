@@ -44,6 +44,13 @@
 
 ![Upgrade 01 Spec Compiler](assets/upgrade_01_spec_compiler.png)
 
+> **How Prompt Compilation Works (Simple Example):**
+> - **Your 1-line input**: `"Make the login API faster and more reliable"`
+> - **Bare AI**: Gives generic advice (*"add caching, handle errors, optimize SQL"*)—zero measurable targets.
+> - **After `prompt-architect` compiles it**:
+>   1. **For you (10s brief)**: Flags missing targets and proposes `Option 1 (Redis token cache · 2 files)` vs `Option 2 (Stateless JWT + rate limit · 5 files)`—just reply `"1, go"`.
+>   2. **For the agent (disk `.md` spec)**: Translates *"faster & reliable"* into testable constraints (`P95 < 80ms`, idempotency key, explicit `401/429` error contracts, exact unit & load tests to pass).
+
 - **Testable Constraints Over Adjectives**: Converts fuzzy wishes into measurable parameters (`~6 → 48+` concrete specs per task: latency budgets, API contracts, failure states, acceptance tests).
 - **5 Built-In Domain Checklists** ([`schemas.md`](skills/prompt-architect/schemas.md)): Covers **Software/Agents**, **Video/Motion**, **Visual/3D/CAD**, **Hardware/PCB**, and **Strategy/Decks**.
 - **Two Clean Surfaces + Bounded Exploration**: Gives **you** a 10-second `Option 1 / 2 / Go` decision brief (no chat walls), writes full specs to `.md` for downstream agents, and caps initial repo exploration at `<=15` reads so agents don't get lost in `node_modules/` or `dist/`.
